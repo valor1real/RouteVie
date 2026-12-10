@@ -1,0 +1,59 @@
+@import "./colors.css";
+@import "./typography.css";
+@import "./tokens.css";
+
+/* =================================
+   GLOBAL RESET
+================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+
+  font-family: var(--font-family);
+  font-size: var(--font-size-default);
+  font-weight: var(--font-weight-regular);
+
+  color: var(--mainText);
+  background-color: var(--mainBg);
+}
+
+/* =================================
+   FORM ELEMENTS
+================================= */
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* =================================
+   ROOT
+================================= */
+
+#root {
+  min-height: 100vh;
+}

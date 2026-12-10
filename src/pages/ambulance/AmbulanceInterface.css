@@ -1,0 +1,1199 @@
+/* ==========================================
+   AMBULANCE INTERFACE
+========================================== */
+
+.ambulance-interface {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-height: 100vh;
+
+  background-color: var(--mainBg);
+}
+
+/* ==========================================
+   HEADER
+========================================== */
+
+.ambulance-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  min-height: 72px;
+
+  padding: 0 40px;
+
+  background-color: var(--lightElement);
+
+  border-bottom: 1px solid var(--border);
+}
+
+.ambulance-header__brand {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+}
+
+.ambulance-header__logo {
+  display: block;
+
+  width: 24px;
+  height: 24px;
+
+  transform: translateY(-1px);
+}
+
+.ambulance-header__name {
+  color: var(--mainText);
+
+  font-size: 19px;
+  font-weight: var(--font-weight-bold);
+}
+
+.ambulance-header__actions {
+  display: flex;
+  align-items: center;
+
+  gap: 20px;
+}
+
+.ambulance-header__id {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 8px 12px;
+
+  border: 1px solid var(--border);
+  border-radius: 6px;
+
+  background-color: var(--mainBg);
+  color: var(--mainText);
+
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+}
+
+/* LOGOUT */
+
+.ambulance-logout {
+  display: flex;
+  align-items: center;
+
+  padding: 8px 12px;
+  gap: 8px;
+
+  border: 1px solid transparent;
+  border-radius: 6px;
+
+  background-color: #fce9e9;
+  color: var(--danger);
+
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+
+  cursor: pointer;
+
+  transition: background-color 120ms ease;
+}
+
+.ambulance-logout:hover {
+  background-color: #f8dddd;
+}
+
+.ambulance-logout:focus-visible {
+  outline: 2px solid var(--danger);
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   MAIN CONTENT
+========================================== */
+
+.ambulance-content {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 760px;
+
+  margin: 0 auto;
+  padding: 64px 24px;
+
+  gap: 24px;
+}
+
+/* ==========================================
+   PAGE HEADING
+========================================== */
+
+.ambulance-heading {
+  display: flex;
+  flex-direction: column;
+
+  gap: 7px;
+}
+
+.ambulance-heading h1 {
+  margin: 0;
+
+  color: var(--mainText);
+
+  font-size: 24px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.ambulance-heading p {
+  margin: 0;
+
+  color: var(--secondaryText);
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ==========================================
+   MISSION STATUS CARD
+========================================== */
+
+.ambulance-status-card {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+
+  padding: 26px;
+
+  background-color: var(--lightElement);
+
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  box-shadow: 0 3px 12px rgba(36, 36, 37, 0.025);
+}
+
+/* CARD HEADER */
+
+.ambulance-status-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding-bottom: 20px;
+  gap: 12px;
+
+  border-bottom: 1px solid var(--border);
+}
+
+.ambulance-status-card__eyebrow {
+  color: var(--secondaryText);
+
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.6px;
+}
+
+/* STATUS BADGES */
+
+.ambulance-status-badge {
+  display: inline-flex;
+  align-items: center;
+
+  min-height: 27px;
+
+  padding: 0 9px;
+  gap: 7px;
+
+  border-radius: 6px;
+
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+}
+
+.ambulance-status-badge__dot {
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+}
+
+.ambulance-status-badge--waiting {
+  background-color: var(--mainBg);
+  color: var(--secondaryText);
+}
+
+.ambulance-status-badge--waiting .ambulance-status-badge__dot {
+  background-color: var(--secondaryText);
+}
+
+.ambulance-status-badge--active {
+  background-color: #fce9e9;
+  color: var(--danger);
+}
+
+.ambulance-status-badge--active .ambulance-status-badge__dot {
+  background-color: var(--danger);
+}
+
+.ambulance-status-badge--completed {
+  background-color: #e7f6ed;
+  color: #18864b;
+}
+
+.ambulance-status-badge--completed .ambulance-status-badge__dot {
+  background-color: #18864b;
+}
+
+/* ==========================================
+   MISSION DETAILS
+========================================== */
+
+.ambulance-mission-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  padding: 15px 16px;
+  gap: 16px;
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  background-color: var(--mainBg);
+}
+
+.ambulance-mission-details__item {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  gap: 6px;
+}
+
+.ambulance-mission-details__item span {
+  color: var(--secondaryText);
+
+  font-size: 11px;
+}
+
+.ambulance-mission-details__item strong {
+  color: var(--mainText);
+
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 400px) {
+  .ambulance-mission-details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+}
+
+/* ==========================================
+   MAIN STATUS
+========================================== */
+
+.ambulance-status-card__main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  padding: 32px 16px;
+
+  text-align: center;
+}
+
+/* STATUS SYMBOL */
+
+.ambulance-status-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 64px;
+  height: 64px;
+
+  margin-bottom: 18px;
+
+  border-radius: 16px;
+}
+
+.ambulance-status-symbol--waiting {
+  background-color: var(--mainBg);
+  color: var(--secondaryText);
+}
+
+.ambulance-status-symbol--active {
+  background-color: #fce9e9;
+  color: var(--danger);
+}
+
+.ambulance-status-symbol--completed {
+  background-color: #e7f6ed;
+  color: #18864b;
+}
+
+/* STATUS TEXT */
+
+.ambulance-status-card__main h2 {
+  margin: 0;
+
+  color: var(--mainText);
+
+  font-size: 20px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.ambulance-status-card__main p {
+  max-width: 450px;
+
+  margin: 9px 0 0;
+
+  color: var(--secondaryText);
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ==========================================
+   URGENCY SECTION
+========================================== */
+
+.ambulance-urgency-section {
+  display: flex;
+  flex-direction: column;
+
+  padding: 20px 0;
+  gap: 16px;
+
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+/* ==========================================
+   URGENCY HEADING
+========================================== */
+
+.ambulance-urgency-section__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+}
+
+.ambulance-urgency-section__eyebrow {
+  color: var(--secondaryText);
+
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.6px;
+}
+
+.ambulance-urgency-section__heading h3 {
+  margin: 4px 0 0;
+
+  color: var(--mainText);
+
+  font-size: 16px;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ==========================================
+   CURRENT URGENCY
+========================================== */
+
+.ambulance-urgency-current {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 30px;
+
+  padding: 0 10px;
+
+  border-radius: 6px;
+
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+
+  white-space: nowrap;
+}
+
+.ambulance-urgency-current--normal {
+  background-color: rgba(239, 108, 0, 0.09);
+  color: var(--warning);
+}
+
+.ambulance-urgency-current--critical {
+  background-color: rgba(198, 40, 40, 0.09);
+  color: var(--danger);
+}
+
+/* ==========================================
+   URGENCY OPTIONS
+========================================== */
+
+.ambulance-urgency-options {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 12px;
+}
+
+.ambulance-urgency-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+  min-height: 48px;
+
+  padding: 0 12px;
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  background-color: var(--mainBg);
+  color: var(--secondaryText);
+
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+
+  cursor: pointer;
+
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+/* NORMAL */
+
+.ambulance-urgency-option--normal {
+  --urgency-color: var(--warning);
+  --urgency-background: rgba(239, 108, 0, 0.08);
+}
+
+/* CRITICAL */
+
+.ambulance-urgency-option--critical {
+  --urgency-color: var(--danger);
+  --urgency-background: rgba(198, 40, 40, 0.08);
+}
+
+/* HOVER */
+
+.ambulance-urgency-option:hover:not(:disabled) {
+  border-color: var(--urgency-color);
+
+  background-color: var(--urgency-background);
+  color: var(--urgency-color);
+}
+
+/* SELECTED */
+
+.ambulance-urgency-option--selected {
+  border-color: var(--urgency-color);
+
+  background-color: var(--urgency-background);
+  color: var(--urgency-color);
+}
+
+.ambulance-urgency-option--selected .ambulance-urgency-option__label {
+  color: var(--urgency-color);
+}
+
+/* DISABLED */
+
+.ambulance-urgency-option:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ambulance-urgency-option:focus-visible {
+  outline: 2px solid var(--mainColor);
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   URGENCY DESCRIPTION
+========================================== */
+
+.ambulance-urgency-description {
+  margin: 0;
+
+  color: var(--secondaryText);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ==========================================
+   GPS STATUS
+========================================== */
+
+.ambulance-status-card__details {
+  display: flex;
+  flex-direction: column;
+
+  padding-top: 14px;
+}
+
+.ambulance-gps-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  min-height: 42px;
+
+  gap: 12px;
+}
+
+.ambulance-gps-status__information {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+}
+
+.ambulance-gps-status__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 30px;
+  height: 30px;
+
+  border-radius: 7px;
+
+  background-color: var(--mainBg);
+  color: var(--secondaryText);
+}
+
+.ambulance-gps-status__label {
+  color: var(--mainText);
+
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+}
+
+.ambulance-gps-status__value {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 7px;
+
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+}
+
+.ambulance-gps-status__dot {
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+}
+
+.ambulance-gps-status__value--pending {
+  color: var(--secondaryText);
+}
+
+.ambulance-gps-status__value--pending .ambulance-gps-status__dot {
+  background-color: var(--secondaryText);
+}
+
+.ambulance-gps-status__value--connected {
+  color: #18864b;
+}
+
+.ambulance-gps-status__value--connected .ambulance-gps-status__dot {
+  background-color: #18864b;
+}
+
+/* ==========================================
+   MAIN ACTION AREA
+========================================== */
+
+.ambulance-status-card__footer {
+  display: flex;
+  justify-content: stretch;
+
+  padding-top: 18px;
+
+  border-top: 1px solid var(--border);
+}
+
+.ambulance-mission-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 48px;
+
+  padding: 0 18px;
+  gap: 9px;
+
+  border: 1px solid transparent;
+  border-radius: 7px;
+
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+
+  cursor: pointer;
+
+  transition: background-color 120ms ease;
+}
+
+.ambulance-mission-button--start {
+  background-color: #e7f6ed;
+  border-color: #ccebd8;
+  color: #18864b;
+}
+
+.ambulance-mission-button--start:hover {
+  background-color: #d9f0e2;
+}
+
+.ambulance-mission-button--end {
+  background-color: #fce9e9;
+  border-color: #f5d1d1;
+  color: var(--danger);
+}
+
+.ambulance-mission-button--end:hover {
+  background-color: #f8dddd;
+}
+
+.ambulance-mission-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   CONFIRMATION MODAL
+========================================== */
+
+.ambulance-modal-overlay {
+  position: fixed;
+  inset: 0;
+
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background-color: rgba(22, 22, 22, 0.48);
+}
+
+.ambulance-modal {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 420px;
+
+  padding: 26px;
+
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  background-color: var(--lightElement);
+
+  box-shadow: 0 12px 40px rgba(22, 22, 22, 0.16);
+}
+
+.ambulance-modal__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  margin-bottom: 17px;
+
+  border-radius: 10px;
+
+  background-color: #fce9e9;
+  color: var(--danger);
+}
+
+.ambulance-modal h2 {
+  margin: 0;
+
+  color: var(--mainText);
+
+  font-size: 18px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.ambulance-modal p {
+  margin: 9px 0 0;
+
+  color: var(--secondaryText);
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.ambulance-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+
+  margin-top: 24px;
+  gap: 9px;
+}
+
+.ambulance-modal__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 42px;
+
+  padding: 0 14px;
+
+  border: 1px solid transparent;
+  border-radius: 7px;
+
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+
+  cursor: pointer;
+}
+
+.ambulance-modal__button--cancel {
+  border-color: var(--border);
+
+  background-color: var(--lightElement);
+  color: var(--mainText);
+}
+
+.ambulance-modal__button--cancel:hover {
+  background-color: var(--mainBg);
+}
+
+.ambulance-modal__button--confirm {
+  background-color: #fce9e9;
+  border-color: #f5d1d1;
+
+  color: var(--danger);
+}
+
+.ambulance-modal__button--confirm:hover {
+  background-color: #f8dddd;
+}
+
+.ambulance-modal__button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   MISSION ERROR
+========================================== */
+
+.ambulance-mission-error {
+  padding: 12px 15px;
+
+  border: 1px solid #f0cccc;
+  border-radius: 8px;
+
+  background-color: #fff5f5;
+  color: var(--danger);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ==========================================
+   AMBULANCE AND DRIVER IDENTIFICATION
+========================================== */
+
+.ambulance-identity-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  width: 100%;
+
+  background-color: var(--lightElement);
+
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  box-shadow: 0 3px 12px rgba(36, 36, 37, 0.025);
+}
+
+.ambulance-identity-card__section {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  padding: 22px;
+
+  gap: 18px;
+}
+
+.ambulance-identity-card__section + .ambulance-identity-card__section {
+  border-left: 1px solid var(--border);
+}
+
+.ambulance-identity-card__heading {
+  display: flex;
+  flex-direction: column;
+
+  gap: 6px;
+}
+
+.ambulance-identity-card__heading > span {
+  color: var(--secondaryText);
+
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.6px;
+}
+
+.ambulance-identity-card__heading h2 {
+  margin: 0;
+
+  color: var(--mainText);
+
+  font-size: 15px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.ambulance-identity-card__details {
+  display: flex;
+  flex-direction: column;
+
+  gap: 13px;
+}
+
+.ambulance-identity-card__details > div {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  gap: 5px;
+}
+
+.ambulance-identity-card__details span {
+  color: var(--secondaryText);
+  font-size: 11px;
+}
+
+.ambulance-identity-card__details strong {
+  color: var(--mainText);
+
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .ambulance-identity-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ambulance-identity-card__section {
+    padding: 18px;
+  }
+
+  .ambulance-identity-card__section + .ambulance-identity-card__section {
+    border-top: 1px solid var(--border);
+    border-left: none;
+  }
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 600px) {
+  .ambulance-header {
+    min-height: 64px;
+
+    padding: 0 16px;
+  }
+
+  .ambulance-header__name {
+    font-size: 17px;
+  }
+
+  .ambulance-header__actions {
+    gap: 8px;
+  }
+
+  .ambulance-header__id {
+    padding: 7px 9px;
+
+    font-size: 12px;
+  }
+
+  .ambulance-logout {
+    padding: 7px;
+  }
+
+  .ambulance-logout span {
+    display: none;
+  }
+
+  .ambulance-content {
+    padding: 36px 16px;
+
+    gap: 20px;
+  }
+
+  .ambulance-heading h1 {
+    font-size: 21px;
+  }
+
+  .ambulance-status-card {
+    padding: 18px;
+  }
+
+  .ambulance-status-card__main {
+    padding: 28px 8px;
+  }
+
+  .ambulance-status-card__main h2 {
+    font-size: 18px;
+  }
+
+  .ambulance-status-card__main p {
+    font-size: 12px;
+  }
+
+  .ambulance-urgency-options {
+    gap: 8px;
+  }
+
+  .ambulance-urgency-option {
+    min-height: 48px;
+    padding: 8px;
+  }
+
+  .ambulance-urgency-option__label {
+    font-size: 12px;
+  }
+
+  .ambulance-modal {
+    padding: 22px;
+  }
+
+  .ambulance-modal__actions {
+    flex-direction: column-reverse;
+  }
+
+  .ambulance-modal__button {
+    width: 100%;
+    min-height: 46px;
+  }
+}
+
+/* ==========================================
+   TEMPORARY MISSION TEST CONTROLS
+========================================== */
+
+.ambulance-test-controls {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  gap: 13px;
+}
+
+.ambulance-test-controls__label {
+  color: var(--secondaryText);
+
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.6px;
+}
+
+.ambulance-test-controls__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 10px;
+}
+
+/* CRITICAL START */
+
+.ambulance-mission-button--critical {
+  background-color: #fce9e9;
+  border-color: #f5d1d1;
+  color: var(--danger);
+}
+
+.ambulance-mission-button--critical:hover:not(:disabled) {
+  background-color: #f8dddd;
+}
+
+/* DISABLED BUTTONS */
+
+.ambulance-mission-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ambulance-logout:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ambulance-logout:disabled:hover {
+  background-color: #fce9e9;
+}
+
+@media (max-width: 500px) {
+  .ambulance-test-controls__actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==========================================
+   OPTIONAL MISSION DESCRIPTION
+========================================== */
+
+.ambulance-finish-modal {
+  max-width: 480px;
+  gap: 15px;
+}
+
+.ambulance-finish-description {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ambulance-finish-description label {
+  color: var(--mainText);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.ambulance-finish-description textarea {
+  width: 100%;
+  min-height: 115px;
+
+  padding: 11px 12px;
+
+  border: 1px solid var(--border);
+  border-radius: 7px;
+
+  background-color: var(--mainBg);
+  color: var(--mainText);
+
+  font-family: var(--font-family);
+  font-size: 12px;
+  line-height: 1.5;
+
+  resize: vertical;
+}
+
+.ambulance-finish-description textarea::placeholder {
+  color: var(--secondaryText);
+}
+
+.ambulance-finish-description textarea:focus {
+  outline: none;
+  border-color: var(--mainColor);
+}
+
+.ambulance-finish-description textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ambulance-finish-description > span {
+  align-self: flex-end;
+  color: var(--secondaryText);
+  font-size: 10px;
+}
+
+.ambulance-finish-modal .ambulance-modal__actions {
+  margin-top: 5px;
+}
+
+/* ==========================================
+   TRAFFIC-LIGHT TEST SELECTOR
+========================================== */
+
+.ambulance-test-fire-selector {
+  display: flex;
+  flex-direction: column;
+
+  grid-column: 1 / -1;
+  min-width: 0;
+
+  padding: 14px 15px;
+  gap: 8px;
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  background-color: var(--mainBg);
+}
+
+.ambulance-test-fire-selector > span {
+  color: var(--secondaryText);
+
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.ambulance-test-fire-selector select {
+  width: 100%;
+  min-height: 43px;
+
+  padding: 0 12px;
+
+  border: 1px solid var(--border);
+  border-radius: 7px;
+
+  background-color: var(--lightElement);
+  color: var(--mainText);
+
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+
+  cursor: pointer;
+
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.ambulance-test-fire-selector select:hover:not(:disabled) {
+  border-color: var(--mainColor);
+}
+
+.ambulance-test-fire-selector select:focus-visible {
+  outline: none;
+  border-color: var(--mainColor);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.ambulance-test-fire-selector select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

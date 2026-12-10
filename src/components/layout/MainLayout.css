@@ -1,0 +1,87 @@
+.main-layout {
+  display: flex;
+
+  width: 100%;
+  height: 100vh;
+  min-height: 0;
+
+  overflow: hidden;
+
+  background-color: var(--mainBg);
+}
+
+/* =================================
+   MAIN WORKSPACE
+================================= */
+
+.main-layout__workspace {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+
+  height: 100%;
+}
+
+/* =================================
+   SEARCH HEADER
+================================= */
+
+.main-layout__topbar {
+  flex: 0 0 60px;
+
+  width: 100%;
+  height: 60px;
+}
+
+/* =================================
+   PAGE CONTAINER
+================================= */
+
+.main-layout__page-container {
+  flex: 1;
+  min-height: 0;
+
+  padding: var(--main-padding-top) var(--main-padding-horizontal)
+    var(--main-padding-bottom);
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  background-color: var(--mainBg);
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* =================================
+   SCROLLBAR
+================================= */
+
+.main-layout__page-container::-webkit-scrollbar {
+  width: 8px;
+}
+
+.main-layout__page-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.main-layout__page-container::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+/* =================================
+   FULL-HEIGHT MAP PAGE
+================================= */
+
+.main-layout__page-container--map {
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+}

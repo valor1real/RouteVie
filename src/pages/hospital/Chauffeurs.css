@@ -1,0 +1,730 @@
+/* ==========================================
+   CHAUFFEURS PAGE
+========================================== */
+
+.chauffeurs {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  gap: 14px;
+}
+
+/* ==========================================
+   ERROR MESSAGE
+========================================== */
+
+.chauffeurs-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 12px 15px;
+  gap: 12px;
+
+  border: 1px solid #f0cccc;
+  border-radius: 8px;
+
+  background-color: #fff5f5;
+  color: var(--danger);
+
+  font-size: 12px;
+}
+
+.chauffeurs-error button {
+  display: inline-flex;
+  align-items: center;
+
+  flex-shrink: 0;
+
+  padding: 5px 8px;
+  gap: 6px;
+
+  border: none;
+
+  background: transparent;
+  color: var(--danger);
+
+  font-family: var(--font-family);
+  font-size: 12px;
+
+  cursor: pointer;
+}
+
+/* ==========================================
+   PANEL
+========================================== */
+
+.chauffeurs-panel {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+
+  background-color: var(--lightElement);
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  overflow: visible;
+}
+
+/* ==========================================
+   PANEL HEADER
+========================================== */
+
+.chauffeurs-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  min-height: 76px;
+
+  padding: 14px 18px;
+  gap: 16px;
+
+  border-bottom: 1px solid var(--border);
+}
+
+.chauffeurs-panel__information {
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+}
+
+.chauffeurs-panel__information h2 {
+  margin: 0;
+
+  color: var(--mainText);
+
+  font-size: 16px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.chauffeurs-panel__information span {
+  color: var(--secondaryText);
+
+  font-size: 12px;
+}
+
+/* ==========================================
+   ADD BUTTON
+========================================== */
+
+.chauffeurs-add-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 38px;
+
+  padding: 0 13px;
+  gap: 8px;
+
+  border: 1px solid var(--mainColor);
+  border-radius: 7px;
+
+  background-color: var(--mainColor);
+  color: var(--white);
+
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition: background-color 120ms ease;
+}
+
+.chauffeurs-add-button:hover:not(:disabled) {
+  background-color: #2f70d6;
+}
+
+.chauffeurs-add-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.chauffeurs-add-button:focus-visible {
+  outline: 2px solid var(--mainColor);
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   TABLE
+========================================== */
+
+.chauffeurs-table-wrapper {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  -webkit-overflow-scrolling: touch;
+}
+
+.chauffeurs-table {
+  width: 100%;
+  min-width: 700px;
+
+  table-layout: fixed;
+  border-collapse: collapse;
+
+  text-align: left;
+}
+
+/* TABLE HEADER */
+
+.chauffeurs-table th {
+  height: 44px;
+
+  padding: 0 16px;
+
+  background-color: var(--mainBg);
+  color: var(--secondaryText);
+
+  border-bottom: 1px solid var(--border);
+
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+
+  white-space: nowrap;
+}
+
+.chauffeurs-table th:first-child,
+.chauffeurs-table td:first-child {
+  width: 17%;
+
+  padding-left: 20px;
+}
+
+.chauffeurs-table th:nth-child(2),
+.chauffeurs-table td:nth-child(2) {
+  width: 26%;
+}
+
+.chauffeurs-table th:nth-child(3),
+.chauffeurs-table td:nth-child(3) {
+  width: 20%;
+}
+
+.chauffeurs-table th:nth-child(4),
+.chauffeurs-table td:nth-child(4) {
+  width: 27%;
+}
+
+.chauffeurs-table th:last-child,
+.chauffeurs-table td:last-child {
+  width: 50px;
+  min-width: 50px;
+
+  padding-left: 4px;
+  padding-right: 12px;
+}
+
+/* TABLE BODY */
+
+.chauffeurs-table td {
+  height: 65px;
+
+  padding: 10px 16px;
+
+  border-bottom: 1px solid var(--border);
+
+  color: var(--mainText);
+
+  font-size: 13px;
+
+  white-space: nowrap;
+}
+
+.chauffeurs-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.chauffeurs-table tbody tr:hover {
+  background-color: #f6f8fa;
+}
+
+/* INFORMATION */
+
+.chauffeurs-table__id {
+  color: var(--mainText);
+
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.chauffeurs-table__name {
+  color: var(--mainText);
+
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+}
+
+.chauffeurs-table__cin,
+.chauffeurs-table__telephone {
+  color: var(--secondaryText);
+
+  font-size: 13px;
+}
+
+/* EMPTY TABLE */
+
+.chauffeurs-table__empty {
+  height: 110px !important;
+
+  color: var(--secondaryText) !important;
+
+  text-align: center;
+}
+
+/* ==========================================
+   ROW ACTIONS
+========================================== */
+
+.chauffeurs-table__actions {
+  text-align: right;
+}
+
+.chauffeurs-actions {
+  position: relative;
+  z-index: 1;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chauffeurs-actions--open {
+  z-index: 50;
+}
+
+.chauffeurs-actions__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 32px;
+  height: 32px;
+
+  padding: 0;
+
+  border: 1px solid transparent;
+  border-radius: 50%;
+
+  background-color: transparent;
+  color: var(--secondaryText);
+
+  cursor: pointer;
+
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+.chauffeurs-actions__trigger:hover,
+.chauffeurs-actions__trigger--active {
+  border-color: var(--border);
+
+  background-color: var(--mainBg);
+  color: var(--mainText);
+}
+
+.chauffeurs-actions__trigger:focus-visible {
+  outline: 2px solid var(--mainColor);
+  outline-offset: 2px;
+}
+
+/* ==========================================
+   ACTION MENU
+========================================== */
+
+.chauffeurs-actions__menu {
+  position: absolute;
+  right: 0;
+
+  z-index: 999;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 145px;
+
+  padding: 5px;
+
+  background-color: var(--lightElement);
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  box-shadow: 0 5px 18px rgba(36, 36, 37, 0.1);
+}
+
+.chauffeurs-actions__menu--below {
+  top: calc(100% + 5px);
+}
+
+.chauffeurs-actions__menu--above {
+  bottom: calc(100% + 5px);
+}
+
+.chauffeurs-actions__menu button {
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-height: 35px;
+
+  padding: 0 9px;
+  gap: 9px;
+
+  border: none;
+  border-radius: 5px;
+
+  background-color: transparent;
+  color: var(--mainText);
+
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+
+  text-align: left;
+
+  cursor: pointer;
+}
+
+.chauffeurs-actions__menu button:hover {
+  background-color: var(--mainBg);
+}
+
+.chauffeurs-actions__menu button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chauffeurs-actions__menu .chauffeurs-actions__delete {
+  color: var(--danger);
+}
+
+.chauffeurs-actions__menu .chauffeurs-actions__delete:hover {
+  background-color: #fce9e9;
+}
+
+/* ==========================================
+   FLOATING ACTION MENU
+========================================== */
+
+.chauffeurs-actions__menu--portal {
+  position: fixed;
+
+  top: 0;
+  left: 0;
+  right: auto;
+  bottom: auto;
+
+  z-index: 10000;
+}
+
+/* ==========================================
+   MODAL OVERLAY
+========================================== */
+
+.chauffeurs-modal-overlay {
+  position: fixed;
+  inset: 0;
+
+  z-index: 11000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background-color: rgba(22, 22, 22, 0.35);
+}
+
+/* ==========================================
+   MODAL
+========================================== */
+
+.chauffeurs-modal {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 470px;
+  max-height: calc(100vh - 40px);
+
+  background-color: var(--lightElement);
+
+  border: 1px solid var(--border);
+  border-radius: 11px;
+
+  box-shadow: 0 12px 35px rgba(22, 22, 22, 0.14);
+
+  overflow-y: auto;
+}
+
+/* MODAL HEADER */
+
+.chauffeurs-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  padding: 22px 22px 18px;
+  gap: 16px;
+
+  border-bottom: 1px solid var(--border);
+
+  border-radius: 11px 11px 0 0;
+}
+
+.chauffeurs-modal__header h2 {
+  margin: 0;
+
+  color: var(--mainText);
+
+  font-size: 17px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.chauffeurs-modal__header p {
+  margin: 6px 0 0;
+
+  color: var(--secondaryText);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* CLOSE BUTTON */
+
+.chauffeurs-modal__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 31px;
+  height: 31px;
+
+  padding: 0;
+
+  border: 1px solid transparent;
+  border-radius: 7px;
+
+  background-color: transparent;
+  color: var(--secondaryText);
+
+  cursor: pointer;
+}
+
+.chauffeurs-modal__close:hover {
+  background-color: var(--mainBg);
+  color: var(--mainText);
+}
+
+.chauffeurs-modal__close:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   MODAL FORM
+========================================== */
+
+.chauffeurs-modal__form {
+  display: flex;
+  flex-direction: column;
+
+  padding: 22px;
+
+  gap: 17px;
+}
+
+.chauffeurs-modal__field {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+
+  gap: 8px;
+}
+
+.chauffeurs-modal__field > label {
+  color: var(--mainText);
+
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+}
+
+/* NAME ROW */
+
+.chauffeurs-modal__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  gap: 12px;
+}
+
+/* INPUTS AND READONLY */
+
+.chauffeurs-modal__field input,
+.chauffeurs-modal__readonly {
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+
+  padding: 0 12px;
+
+  border: 1px solid var(--border);
+  border-radius: 7px;
+
+  background-color: var(--lightElement);
+  color: var(--mainText);
+
+  font-family: var(--font-family);
+  font-size: 13px;
+}
+
+.chauffeurs-modal__field input {
+  outline: none;
+}
+
+.chauffeurs-modal__field input:focus {
+  border-color: #b9cbe6;
+}
+
+.chauffeurs-modal__field input::placeholder {
+  color: var(--secondaryText);
+}
+
+.chauffeurs-modal__readonly {
+  background-color: var(--mainBg);
+  color: var(--secondaryText);
+
+  font-weight: var(--font-weight-medium);
+}
+
+/* HINT */
+
+.chauffeurs-modal__hint {
+  color: var(--secondaryText);
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* ERROR */
+
+.chauffeurs-modal__error {
+  margin: -3px 0 0;
+
+  color: var(--danger);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ==========================================
+   MODAL ACTIONS
+========================================== */
+
+.chauffeurs-modal__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  padding-top: 6px;
+  gap: 9px;
+}
+
+.chauffeurs-modal__actions button {
+  min-height: 37px;
+
+  padding: 0 14px;
+
+  border-radius: 7px;
+
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+
+  cursor: pointer;
+}
+
+.chauffeurs-modal__actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.chauffeurs-modal__cancel {
+  border: 1px solid var(--border);
+
+  background-color: var(--lightElement);
+  color: var(--mainText);
+}
+
+.chauffeurs-modal__cancel:hover:not(:disabled) {
+  background-color: var(--mainBg);
+}
+
+.chauffeurs-modal__submit {
+  border: 1px solid var(--mainColor);
+
+  background-color: var(--mainColor);
+  color: var(--white);
+}
+
+.chauffeurs-modal__submit:hover:not(:disabled) {
+  background-color: #2f70d6;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 600px) {
+  .chauffeurs-panel__header {
+    align-items: flex-start;
+    flex-direction: column;
+
+    padding: 15px;
+  }
+
+  .chauffeurs-add-button {
+    width: 100%;
+  }
+
+  .chauffeurs-table {
+    min-width: 700px;
+  }
+
+  .chauffeurs-modal__header,
+  .chauffeurs-modal__form {
+    padding-left: 17px;
+    padding-right: 17px;
+  }
+}
+
+@media (max-width: 420px) {
+  .chauffeurs-modal__row {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,168 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+
+  flex: 0 0 280px;
+
+  width: 280px;
+  min-width: 280px;
+  height: 100%;
+
+  background-color: var(--lightElement);
+
+  border-right: 1px solid var(--border);
+}
+
+/* =================================
+   BRAND HEADER
+================================= */
+
+.sidebar__header {
+  display: flex;
+  align-items: center;
+
+  flex: 0 0 60px;
+  height: 60px;
+
+  padding: 0 24px;
+  gap: 10px;
+
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar__logo {
+  display: block;
+  flex-shrink: 0;
+
+  width: 24px;
+  height: 24px;
+
+  transform: translateY(-1.25px);
+}
+
+.sidebar__brand {
+  color: var(--mainText);
+
+  font-size: 18px;
+  font-weight: var(--font-weight-bold);
+}
+
+/* =================================
+   NAVIGATION
+================================= */
+
+.sidebar__navigation {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;
+  min-height: 0;
+
+  padding: 32px 24px 24px;
+  gap: 32px;
+
+  overflow-y: auto;
+}
+
+.sidebar__section {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  gap: 12px;
+}
+
+.sidebar__section-title {
+  margin: 0;
+
+  color: var(--secondaryText);
+
+  font-size: 14px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 20px;
+}
+
+.sidebar__links {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+}
+
+/* =================================
+   BOTTOM ACTION
+================================= */
+
+.sidebar__bottom {
+  flex-shrink: 0;
+
+  padding: 0 24px 24px;
+}
+
+.sidebar__logout-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  min-height: 44px;
+
+  padding: 12px;
+  gap: 6px;
+
+  border: 1px solid color-mix(in srgb, var(--danger) 22%, var(--white));
+  border-radius: 8px;
+
+  background-color: color-mix(in srgb, var(--danger) 10%, var(--white));
+  color: var(--danger);
+
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.sidebar__logout-label {
+  line-height: 1.4;
+}
+
+/* =================================
+   LOGOUT ICON
+================================= */
+
+.sidebar__logout-icon-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 16px;
+
+  width: 16px;
+  height: 16px;
+}
+
+.sidebar__logout-icon {
+  display: block;
+  color: var(--danger);
+  stroke: currentColor;
+  stroke-width: 2;
+
+  /* background-color: red; */
+}
+
+/* =================================
+   INTERACTION
+================================= */
+
+.sidebar__logout-button:hover {
+  background-color: color-mix(in srgb, var(--danger) 16%, var(--white));
+  border-color: color-mix(in srgb, var(--danger) 30%, var(--white));
+}
+
+.sidebar__logout-button:focus-visible {
+  outline: 2px solid var(--danger);
+  outline-offset: 2px;
+}

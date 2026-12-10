@@ -1,0 +1,12 @@
+:root {
+  --font-family: "Inter", Arial, sans-serif;
+
+  --font-size-default: 14px;
+  --font-size-page-title: 24px;
+  --font-size-page-description: 14px;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+}

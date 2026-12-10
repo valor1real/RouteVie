@@ -1,0 +1,1048 @@
+/* ==========================================
+   PAGE
+========================================== */
+
+.carrefour-management,
+.carrefour-management * {
+  box-sizing: border-box;
+}
+
+.carrefour-management {
+  min-height: 100vh;
+  background-color: var(--mainBg);
+}
+
+/* ==========================================
+   HEADER
+========================================== */
+
+.carrefour-management__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  height: 64px;
+  padding: 0 40px;
+
+  background-color: var(--lightElement);
+  border-bottom: 1px solid var(--border);
+}
+
+.carrefour-management__back {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  padding: 8px 0;
+  border: none;
+
+  background: transparent;
+  color: var(--secondaryText);
+
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+
+  cursor: pointer;
+}
+
+.carrefour-management__back:hover {
+  color: var(--mainText);
+}
+
+.carrefour-management__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: var(--mainText);
+  font-size: 18px;
+  font-weight: var(--font-weight-bold);
+}
+
+.carrefour-management__brand svg {
+  flex-shrink: 0;
+  transform: translateY(-1px);
+}
+
+/* ==========================================
+   MAIN CONTENT
+========================================== */
+
+.carrefour-management__content {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 36px 40px;
+}
+
+/* ==========================================
+   PAGE TOOLBAR
+========================================== */
+
+.carrefour-management__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+
+  width: 100%;
+  margin-bottom: 28px;
+}
+
+.carrefour-management__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.carrefour-management__heading h1 {
+  margin: 0;
+
+  color: var(--mainText);
+  font-size: 23px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.carrefour-management__heading p {
+  margin: 0;
+
+  color: var(--secondaryText);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.carrefour-management__toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ==========================================
+   TOOLBAR BUTTONS
+========================================== */
+
+.carrefour-management__create,
+.carrefour-management__secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 8px;
+
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.carrefour-management__create {
+  border: 1px solid var(--mainColor);
+  background-color: var(--mainColor);
+  color: var(--white);
+
+  transition: background-color 120ms ease;
+}
+
+.carrefour-management__create:hover {
+  background-color: #2f70d6;
+}
+
+.carrefour-management__create:focus-visible,
+.carrefour-management__secondary:focus-visible {
+  outline: 2px solid var(--mainColor);
+  outline-offset: 3px;
+}
+
+.carrefour-management__secondary {
+  border: 1px solid var(--border);
+  background-color: var(--lightElement);
+  color: var(--secondaryText);
+
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.carrefour-management__secondary:hover {
+  background-color: var(--mainBg);
+  color: var(--mainText);
+}
+
+/* ==========================================
+   LIST CONTAINER AND HEADER
+========================================== */
+
+.carrefour-management__list {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--lightElement);
+  overflow: hidden;
+}
+
+.carrefour-management__list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  min-height: 68px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.carrefour-management__list-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.carrefour-management__list-title h2 {
+  margin: 0;
+
+  color: var(--mainText);
+  font-size: 14px;
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.carrefour-management__count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 23px;
+  height: 23px;
+  padding: 0 6px;
+  border-radius: 6px;
+
+  background-color: var(--mainBg);
+  color: var(--secondaryText);
+
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+}
+
+/* ==========================================
+   SEARCH BAR
+========================================== */
+
+.carrefour-management__search {
+  flex: 0 1 320px;
+  width: 100%;
+  min-width: 180px;
+}
+
+.carrefour-management__search .search-bar {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  gap: 10px;
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: var(--mainBg);
+
+  transition: border-color 120ms ease;
+}
+
+.carrefour-management__search .search-bar:focus-within {
+  border-color: #b9cbe6;
+}
+
+.carrefour-management__search .search-bar__input {
+  height: 100%;
+  font-size: 13px;
+}
+
+/* ==========================================
+   LIST ITEMS (CARREFOURS)
+========================================== */
+
+.carrefour-management__items {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.carrefour-management__item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+
+  min-height: 76px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.carrefour-management__item:last-child {
+  border-bottom: none;
+}
+
+.carrefour-management__item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 40px;
+
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+
+  background-color: var(--mainBg);
+  color: var(--secondaryText);
+}
+
+.carrefour-management__item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.carrefour-management__item-info h3 {
+  margin: 0;
+
+  color: var(--mainText);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+}
+
+.carrefour-management__item-info span {
+  color: var(--secondaryText);
+  font-size: 11px;
+}
+
+/* ==========================================
+   EMPTY STATE
+========================================== */
+
+.carrefour-management__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 250px;
+  padding: 35px 20px;
+  text-align: center;
+}
+
+.carrefour-management__empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 48px;
+  height: 48px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+
+  background-color: var(--mainBg);
+  color: var(--secondaryText);
+}
+
+.carrefour-management__empty h3 {
+  margin: 0 0 7px;
+
+  color: var(--mainText);
+  font-size: 14px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.carrefour-management__empty p {
+  margin: 0;
+
+  color: var(--secondaryText);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.carrefour-management__empty-action {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  margin-top: 19px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+
+  background-color: var(--lightElement);
+  color: var(--mainColor);
+
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.carrefour-management__empty-action:hover {
+  background-color: var(--mainBg);
+}
+
+/* ==========================================
+   TRAFFIC LIGHT LIST
+========================================== */
+
+.carrefour-management__light-card {
+  display: grid;
+  grid-template-columns:
+    minmax(144px, 0.9fr)
+    minmax(176px, 1fr)
+    minmax(192px, 1.1fr)
+    minmax(176px, 1fr)
+    40px;
+  grid-template-areas: "main data assignment zone actions";
+  align-items: center;
+  gap: 16px;
+
+  width: 100%;
+  min-width: 920px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+
+  background-color: var(--lightElement);
+}
+
+.carrefour-management__light-card:last-child {
+  border-bottom: none;
+}
+
+.carrefour-management__light-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  grid-area: main;
+  min-width: 0;
+}
+
+.carrefour-management__light-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.carrefour-management__light-title h3 {
+  margin: 0;
+
+  color: var(--mainText);
+  font-size: 16px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.carrefour-management__light-title span {
+  color: var(--secondaryText);
+  font-size: 12px;
+}
+
+.carrefour-management__light-data {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  grid-area: data;
+  min-width: 0;
+}
+
+.carrefour-management__light-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+
+  color: var(--secondaryText);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.carrefour-management__light-info svg {
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   CARREFOUR ASSIGNMENT
+========================================== */
+
+.carrefour-management__assignment {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  grid-area: assignment;
+  min-width: 0;
+}
+
+.carrefour-management__assignment label {
+  color: var(--secondaryText);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+}
+
+.carrefour-management .carrefour-management__assignment-select {
+  display: block;
+  box-sizing: border-box;
+
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 36px 0 12px;
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+
+  appearance: none;
+  -webkit-appearance: none;
+
+  background-color: var(--lightElement);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237A818D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px 14px;
+
+  color: var(--mainText);
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  line-height: normal;
+
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.carrefour-management .carrefour-management__assignment-select:hover {
+  border-color: #b9cbe6;
+  background-color: var(--mainBg);
+}
+
+.carrefour-management .carrefour-management__assignment-select:focus {
+  border-color: var(--mainColor);
+  background-color: var(--lightElement);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.carrefour-management .carrefour-management__assignment-select option {
+  background-color: var(--lightElement);
+  color: var(--mainText);
+}
+
+/* ==========================================
+   DETECTION ZONE
+========================================== */
+
+.carrefour-management__light-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  grid-area: zone;
+  min-width: 0;
+}
+
+.carrefour-management__light-zone > span {
+  color: var(--secondaryText);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+}
+
+.carrefour-management__light-zone p {
+  margin: 0;
+
+  color: var(--mainText);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   TRAFFIC LIGHT ACTIONS
+========================================== */
+
+.carrefour-management__light-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  grid-area: actions;
+
+  width: 40px;
+  min-width: 40px;
+}
+
+.carrefour-actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.carrefour-actions__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+  padding: 0;
+
+  border: 1px solid transparent;
+  border-radius: 100px;
+
+  background: transparent;
+  color: var(--secondaryText);
+  cursor: pointer;
+
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.carrefour-actions__trigger:hover,
+.carrefour-actions__trigger--active {
+  border-color: var(--border);
+  background-color: var(--mainBg);
+  color: var(--mainText);
+}
+
+/* The menu is rendered in document.body using createPortal. */
+.carrefour-actions__menu--portal {
+  position: fixed;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+
+  width: 150px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  background-color: var(--lightElement);
+  box-shadow: 0 8px 24px rgba(36, 36, 37, 0.12);
+}
+
+.carrefour-actions__menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  width: 100%;
+  min-height: 38px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 6px;
+
+  background: transparent;
+  color: var(--mainText);
+
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+  cursor: pointer;
+}
+
+.carrefour-actions__menu button:hover {
+  background-color: var(--mainBg);
+}
+
+.carrefour-actions__menu button svg {
+  flex-shrink: 0;
+  color: var(--secondaryText);
+}
+
+.carrefour-actions__menu .carrefour-actions__delete,
+.carrefour-actions__menu .carrefour-actions__delete svg {
+  color: var(--danger);
+}
+
+.carrefour-actions__menu button:focus-visible {
+  outline: 2px solid var(--mainColor);
+  outline-offset: -2px;
+}
+
+/* ==========================================
+   MODAL OVERLAY AND BASE MODAL
+========================================== */
+
+.carrefour-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+
+  background-color: rgba(36, 36, 37, 0.38);
+}
+
+.carrefour-modal {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 460px;
+  padding: 25px;
+
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--lightElement);
+  box-shadow: 0 16px 45px rgba(36, 36, 37, 0.14);
+}
+
+.carrefour-modal--large {
+  max-width: 600px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+}
+
+/* ==========================================
+   MODAL HEADER
+========================================== */
+
+.carrefour-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.carrefour-modal__header h2 {
+  margin: 0 0 7px;
+
+  color: var(--mainText);
+  font-size: 17px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.carrefour-modal__header p {
+  margin: 0;
+
+  color: var(--secondaryText);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.carrefour-modal__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 7px;
+
+  background-color: transparent;
+  color: var(--secondaryText);
+  cursor: pointer;
+}
+
+.carrefour-modal__close:hover {
+  background-color: var(--mainBg);
+  color: var(--mainText);
+}
+
+/* ==========================================
+   MODAL FORM
+========================================== */
+
+.carrefour-modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 26px;
+}
+
+.carrefour-modal__section {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.carrefour-modal__section h3 {
+  margin: 0;
+
+  color: var(--mainText);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.carrefour-modal__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.carrefour-modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.carrefour-modal__field label {
+  color: var(--secondaryText);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+}
+
+.carrefour-modal__field input,
+.carrefour-modal__field select {
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+
+  background-color: var(--lightElement);
+  color: var(--mainText);
+
+  font-family: var(--font-family);
+  font-size: 14px;
+
+  transition: border-color 120ms ease;
+}
+
+.carrefour-modal__field input::placeholder {
+  color: var(--secondaryText);
+}
+
+.carrefour-modal__field input:focus,
+.carrefour-modal__field select:focus {
+  border-color: #b9cbe6;
+}
+
+.carrefour-modal__field select {
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.carrefour-modal__error {
+  margin: -8px 0 0;
+
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ==========================================
+   MODAL ACTIONS
+========================================== */
+
+.carrefour-modal__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+
+  padding-top: 17px;
+  border-top: 1px solid var(--border);
+}
+
+.carrefour-modal__cancel,
+.carrefour-modal__submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 7px;
+
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.carrefour-modal__cancel {
+  border: 1px solid var(--border);
+  background-color: var(--lightElement);
+  color: var(--secondaryText);
+}
+
+.carrefour-modal__cancel:hover {
+  background-color: var(--mainBg);
+  color: var(--mainText);
+}
+
+.carrefour-modal__submit {
+  border: 1px solid var(--mainColor);
+  background-color: var(--mainColor);
+  color: var(--white);
+}
+
+.carrefour-modal__submit:hover {
+  background-color: #2f70d6;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 650px) {
+  .carrefour-management__header {
+    padding: 0 18px;
+  }
+
+  .carrefour-management__content {
+    padding: 28px 18px;
+  }
+
+  .carrefour-management__toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .carrefour-management__toolbar-actions {
+    align-items: stretch;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .carrefour-management__toolbar-actions button,
+  .carrefour-management__create {
+    width: 100%;
+  }
+
+  .carrefour-modal--large {
+    padding: 20px;
+  }
+
+  /* Keep all five traffic-light columns in one scrollable row. */
+  .carrefour-management__light-card {
+    padding: 16px 20px;
+  }
+}
+
+@media (max-width: 500px) {
+  .carrefour-management__list-header {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .carrefour-management__search {
+    flex: none;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .carrefour-management__back span {
+    font-size: 12px;
+  }
+
+  .carrefour-management__brand {
+    font-size: 14px;
+  }
+
+  .carrefour-modal {
+    padding: 20px;
+  }
+
+  .carrefour-modal__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .carrefour-modal__actions {
+    flex-direction: column-reverse;
+  }
+
+  .carrefour-modal__cancel,
+  .carrefour-modal__submit {
+    width: 100%;
+  }
+}
+
+/* ==========================================
+   CARREFOUR THREE-DOT ACTIONS
+========================================== */
+
+.carrefour-management__item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.carrefour-management__carrefour-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 40px;
+  width: 40px;
+  margin-left: auto;
+}
+
+/* ==========================================
+   DETECTION ZONE DISPLAY
+========================================== */
+
+.carrefour-management__light-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  grid-area: zone;
+  min-width: 0;
+}
+
+.carrefour-management__light-zone > span {
+  margin-top: 3px;
+  color: var(--secondaryText);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.carrefour-management__light-zone p {
+  margin: 0;
+  color: var(--mainText);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   DETECTION ZONE FORM HINT
+========================================== */
+
+.carrefour-modal__hint {
+  margin: -7px 0 0;
+  color: var(--secondaryText);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ==========================================
+   API ERROR
+========================================== */
+
+.carrefour-management__page-error {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+
+  border: 1px solid #f0caca;
+  border-radius: 8px;
+
+  background-color: #fff7f7;
+  color: var(--danger);
+
+  font-size: 13px;
+  line-height: 1.5;
+}

@@ -1,0 +1,333 @@
+/* ==========================================
+   LIVE MAP PAGE
+========================================== */
+
+.live-map-page {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;
+
+  width: 100%;
+  min-height: 0;
+
+  gap: 24px;
+}
+
+/* ==========================================
+   PAGE HEADING
+========================================== */
+
+.live-map-page__heading {
+  display: flex;
+  flex-direction: column;
+
+  flex-shrink: 0;
+
+  gap: 6px;
+}
+
+.live-map-page__heading h1 {
+  margin: 0;
+
+  color: var(--mainText);
+
+  font-size: 24px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.live-map-page__heading p {
+  margin: 0;
+
+  color: var(--secondaryText);
+
+  font-size: 14px;
+  font-weight: var(--font-weight-regular);
+}
+
+/* ==========================================
+   MAP PANEL
+========================================== */
+
+.live-map {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;
+
+  width: 100%;
+  min-height: 0;
+
+  background-color: var(--lightElement);
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  overflow: hidden;
+}
+
+/* ==========================================
+   MAP TOOLBAR
+========================================== */
+
+.live-map__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex: 0 0 52px;
+
+  min-height: 52px;
+
+  padding: 0 16px;
+  gap: 12px;
+
+  border-bottom: 1px solid var(--border);
+}
+
+.live-map__toolbar-label {
+  color: var(--mainText);
+
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+}
+
+/* RECENTER BUTTON */
+
+.live-map__recenter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 32px;
+
+  padding: 0 9px;
+  gap: 7px;
+
+  border: 1px solid var(--border);
+  border-radius: 7px;
+
+  background-color: var(--lightElement);
+  color: var(--mainText);
+
+  font-family: var(--font-family);
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.live-map__recenter:hover {
+  background-color: var(--mainBg);
+  border-color: #cbd5e1;
+}
+
+.live-map__recenter:focus-visible {
+  outline: 2px solid var(--mainColor);
+  outline-offset: 2px;
+}
+
+/* ==========================================
+   MAP CANVAS
+========================================== */
+
+.live-map__canvas {
+  position: relative;
+
+  flex: 1;
+
+  width: 100%;
+  min-height: 0;
+
+  background-color: #e9edf0;
+}
+
+/* LEAFLET CONTROLS */
+
+.live-map__canvas .leaflet-control-zoom {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+
+  overflow: hidden;
+}
+
+.live-map__canvas .leaflet-control-zoom a {
+  width: 30px;
+  height: 30px;
+
+  line-height: 30px;
+
+  background-color: var(--lightElement);
+  color: var(--mainText);
+
+  border-bottom: 1px solid var(--border);
+}
+
+.live-map__canvas .leaflet-control-zoom a:last-child {
+  border-bottom: none;
+}
+
+.live-map__canvas .leaflet-control-zoom a:hover {
+  background-color: var(--mainBg);
+}
+
+.live-map__canvas .leaflet-control-attribution {
+  font-size: 10px;
+}
+
+/* ==========================================
+   AMBULANCE MARKER
+========================================== */
+
+.live-map__canvas .live-map-ambulance-marker {
+  background: transparent;
+  border: none;
+}
+
+.live-map-ambulance-marker__card {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  width: 160px;
+  height: 40px;
+
+  padding: 4px 9px 4px 5px;
+  gap: 8px;
+
+  background-color: #ffffff;
+
+  border: 1px solid #dbeafe;
+  border-radius: 9px;
+
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+
+  color: #242425;
+
+  box-sizing: border-box;
+}
+
+/* Small pointer indicating the exact GPS position */
+
+.live-map-ambulance-marker__card::after {
+  content: "";
+
+  position: absolute;
+
+  bottom: -7px;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 7px solid #ffffff;
+}
+
+/* AMBULANCE ICON */
+
+.live-map-ambulance-marker__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 30px;
+
+  width: 30px;
+  height: 30px;
+
+  background-color: #3b82f6;
+
+  border-radius: 7px;
+
+  font-size: 17px;
+}
+
+/* AMBULANCE INFORMATION */
+
+.live-map-ambulance-marker__information {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  gap: 2px;
+}
+
+.live-map-ambulance-marker__information strong {
+  overflow: hidden;
+
+  color: #1e293b;
+
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 13px;
+
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.live-map-ambulance-marker__information small {
+  overflow: hidden;
+
+  color: #64748b;
+
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 11px;
+
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================
+   AMBULANCE INFORMATION POPUP
+========================================== */
+
+.live-map__canvas .leaflet-popup-content-wrapper {
+  border-radius: 9px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.14);
+}
+
+.live-map__canvas .leaflet-popup-content {
+  margin: 12px 14px;
+  font-family: var(--font-family);
+}
+
+.live-map-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.live-map-popup__title {
+  color: var(--mainText);
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.live-map-popup__row {
+  color: var(--secondaryText);
+  font-size: 11px;
+  font-weight: var(--font-weight-regular);
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 600px) {
+  .live-map-page {
+    gap: 18px;
+  }
+
+  .live-map-page__heading h1 {
+    font-size: 21px;
+  }
+
+  .live-map__toolbar {
+    padding: 0 12px;
+  }
+}

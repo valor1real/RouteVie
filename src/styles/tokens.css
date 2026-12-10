@@ -1,0 +1,33 @@
+:root {
+  /* SIDEBAR */
+
+  --sidebar-width: 280px;
+  --sidebar-header-height: 60px;
+
+  --sidebar-horizontal-padding: 24px;
+  --sidebar-navigation-top: 32px;
+  --sidebar-navigation-bottom: 24px;
+
+  --sidebar-section-gap: 32px;
+  --sidebar-item-gap: 4px;
+
+  /* MAIN CONTENT */
+
+  --main-padding-top: 32px;
+  --main-padding-horizontal: 40px;
+  --main-padding-bottom: 24px;
+
+  --page-header-content-gap: 24px;
+  --page-title-description-gap: 6px;
+  --page-content-gap: 16px;
+
+  /* COMPONENTS */
+
+  --button-radius: 8px;
+
+  --input-radius: 16px;
+  --input-height: 52px;
+  --input-label-gap: 12px;
+
+  --badge-radius: 28px;
+}

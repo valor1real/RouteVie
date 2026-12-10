@@ -1,0 +1,463 @@
+/* ==========================================
+   DASHBOARD LAYOUT
+========================================== */
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+
+  gap: 20px;
+}
+
+/* ==========================================
+   STATISTICS GRID
+========================================== */
+
+.dashboard__statistics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  width: 100%;
+  gap: 16px;
+}
+
+/* ==========================================
+   STATISTICS CARD
+========================================== */
+
+.dashboard-stat-card {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  min-width: 0;
+  min-height: fit-content;
+
+  padding: 18px;
+  gap: 32px;
+
+  background-color: var(--lightElement);
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.dashboard-stat-card__information {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  gap: 5px;
+}
+
+.dashboard-stat-card__value {
+  color: var(--mainText);
+
+  font-size: 28px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+  letter-spacing: -0.7px;
+}
+
+.dashboard-stat-card__label {
+  color: var(--mainText);
+
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.dashboard-stat-card__description {
+  color: var(--secondaryText);
+
+  font-size: 11px;
+  font-weight: var(--font-weight-regular);
+}
+
+/* STATISTIC ICONS */
+
+.dashboard-stat-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 40px;
+
+  width: 40px;
+  height: 40px;
+
+  border-radius: 9px;
+}
+
+.dashboard-stat-card__icon--blue {
+  color: var(--mainColor);
+  background-color: #e8f1fe;
+}
+
+.dashboard-stat-card__icon--success {
+  color: var(--success);
+  background-color: #e9f5ea;
+}
+
+.dashboard-stat-card__icon--warning {
+  color: var(--warning);
+  background-color: #fff1e5;
+}
+
+.dashboard-stat-card__icon--secondary {
+  color: var(--secondaryText);
+  background-color: var(--mainBg);
+}
+
+/* ==========================================
+   GENERAL PANEL
+========================================== */
+
+.dashboard-panel {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+
+  background-color: var(--lightElement);
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  overflow: hidden;
+}
+
+/* ==========================================
+   PANEL HEADER
+========================================== */
+
+.dashboard-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  min-height: 76px;
+
+  padding: 16px 18px;
+  gap: 12px;
+
+  border-bottom: 1px solid var(--border);
+}
+
+.dashboard-panel__heading {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  gap: 5px;
+}
+
+.dashboard-panel__heading h2 {
+  margin: 0;
+
+  color: var(--mainText);
+
+  font-size: 16px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.dashboard-panel__heading p {
+  margin: 0;
+
+  color: var(--secondaryText);
+
+  font-size: 12px;
+  font-weight: var(--font-weight-regular);
+}
+
+/* ==========================================
+   VIEW ALL BUTTON
+========================================== */
+
+.dashboard-view-all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  padding: 6px 0;
+  gap: 6px;
+
+  border: none;
+
+  background-color: transparent;
+  color: var(--mainColor);
+
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+
+  cursor: pointer;
+
+  transition: gap 120ms ease;
+}
+
+.dashboard-view-all:hover {
+  gap: 9px;
+}
+
+.dashboard-view-all:focus-visible {
+  outline: 2px solid var(--mainColor);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+/* ==========================================
+   MISSIONS TABLE
+========================================== */
+
+.dashboard-table-wrapper {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  -webkit-overflow-scrolling: touch;
+}
+
+.dashboard-table {
+  width: 100%;
+  min-width: 650px;
+
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.dashboard-table th {
+  height: 42px;
+
+  padding: 0 12px;
+
+  background-color: var(--mainBg);
+  color: var(--secondaryText);
+
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+
+  white-space: nowrap;
+
+  border-bottom: 1px solid var(--border);
+}
+
+.dashboard-table td {
+  height: 62px;
+
+  padding: 10px 12px;
+
+  border-bottom: 1px solid var(--border);
+
+  color: var(--mainText);
+  font-size: 13px;
+
+  white-space: nowrap;
+}
+
+.dashboard-table th:first-child,
+.dashboard-table td:first-child {
+  padding-left: 18px;
+}
+
+.dashboard-table th:last-child,
+.dashboard-table td:last-child {
+  padding-right: 18px;
+}
+
+.dashboard-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.dashboard-table tbody tr:hover {
+  background-color: var(--mainBg);
+}
+
+/* ==========================================
+   TABLE DATA
+========================================== */
+
+.dashboard-table__mission-id {
+  color: var(--mainText);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.dashboard-table__ambulance {
+  color: var(--mainText);
+  font-weight: var(--font-weight-medium);
+}
+
+.dashboard-table__time {
+  color: var(--secondaryText);
+}
+
+/* ==========================================
+   URGENCY BADGE
+========================================== */
+
+.dashboard-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 25px;
+
+  padding: 4px 9px;
+
+  border-radius: 6px;
+
+  background-color: #e8f1fe;
+  color: var(--mainColor);
+
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+
+  white-space: nowrap;
+}
+
+/* ==========================================
+   LOADING / EMPTY STATES
+========================================== */
+
+.dashboard-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 140px;
+
+  padding: 24px;
+
+  color: var(--secondaryText);
+
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ==========================================
+   ERROR MESSAGE
+========================================== */
+
+.dashboard-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 11px 14px;
+  gap: 12px;
+
+  border: 1px solid #f0cccc;
+  border-radius: 7px;
+
+  background-color: #fff5f5;
+  color: var(--danger);
+
+  font-size: 12px;
+}
+
+.dashboard-error button {
+  flex-shrink: 0;
+
+  padding: 5px 9px;
+
+  border: 1px solid #f0cccc;
+  border-radius: 5px;
+
+  background-color: white;
+  color: var(--danger);
+
+  font-family: var(--font-family);
+  font-size: 11px;
+
+  cursor: pointer;
+}
+
+/* ==========================================
+   EMPTY MISSIONS STATE
+========================================== */
+
+.dashboard-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 160px;
+
+  padding: 28px 20px;
+  gap: 14px;
+}
+
+.dashboard-empty__content {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+
+  min-width: 0;
+  gap: 5px;
+}
+
+.dashboard-empty__content h3 {
+  margin: 0;
+
+  color: var(--mainText);
+
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.dashboard-empty__content p {
+  max-width: 420px;
+
+  margin: 0;
+
+  color: var(--secondaryText);
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .dashboard-empty {
+    align-items: flex-start;
+    padding: 22px 16px;
+  }
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 1150px) {
+  .dashboard__statistics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard__statistics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-panel__header {
+    padding: 14px;
+  }
+
+  .dashboard-table {
+    min-width: 600px;
+  }
+
+  .dashboard-error {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,1037 @@
+/* ==========================================
+   AMBULANCES PAGE
+========================================== */
+
+.ambulances {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  gap: 14px;
+}
+
+/* ==========================================
+   ERROR MESSAGE
+========================================== */
+
+.ambulances-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 12px 15px;
+  gap: 12px;
+
+  border: 1px solid #f0cccc;
+  border-radius: 8px;
+
+  background-color: #fff5f5;
+  color: var(--danger);
+
+  font-size: 12px;
+}
+
+.ambulances-error button {
+  display: inline-flex;
+  align-items: center;
+
+  flex-shrink: 0;
+
+  padding: 5px 8px;
+  gap: 6px;
+
+  border: none;
+
+  background: transparent;
+  color: var(--danger);
+
+  font-family: var(--font-family);
+  font-size: 12px;
+
+  cursor: pointer;
+}
+
+/* ==========================================
+   PANEL
+========================================== */
+
+.ambulances-panel {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+
+  background-color: var(--lightElement);
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  overflow: visible;
+}
+
+/* ==========================================
+   PANEL HEADER
+========================================== */
+
+.ambulances-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  min-height: 76px;
+
+  padding: 14px 18px;
+  gap: 16px;
+
+  border-bottom: 1px solid var(--border);
+}
+
+.ambulances-panel__information {
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+}
+
+.ambulances-panel__information h2 {
+  margin: 0;
+
+  color: var(--mainText);
+
+  font-size: 16px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.ambulances-panel__information span {
+  color: var(--secondaryText);
+
+  font-size: 12px;
+}
+
+/* ==========================================
+   ADD BUTTON
+========================================== */
+
+.ambulances-add-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 38px;
+
+  padding: 0 13px;
+  gap: 8px;
+
+  border: 1px solid var(--mainColor);
+  border-radius: 7px;
+
+  background-color: var(--mainColor);
+  color: var(--white);
+
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition: background-color 120ms ease;
+}
+
+.ambulances-add-button:hover:not(:disabled) {
+  background-color: #2f70d6;
+}
+
+.ambulances-add-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ambulances-add-button:focus-visible {
+  outline: 2px solid var(--mainColor);
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   TABLE
+========================================== */
+
+.ambulances-table-wrapper {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  -webkit-overflow-scrolling: touch;
+}
+
+.ambulances-table {
+  width: 100%;
+  min-width: 700px;
+
+  table-layout: fixed;
+  border-collapse: collapse;
+
+  text-align: left;
+}
+
+/* TABLE HEADER */
+
+.ambulances-table th {
+  height: 44px;
+
+  padding: 0 16px;
+
+  background-color: var(--mainBg);
+  color: var(--secondaryText);
+
+  border-bottom: 1px solid var(--border);
+
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+
+  white-space: nowrap;
+}
+
+.ambulances-table th:first-child,
+.ambulances-table td:first-child {
+  width: 19%;
+
+  padding-left: 20px;
+}
+
+.ambulances-table th:nth-child(2),
+.ambulances-table td:nth-child(2) {
+  width: 29%;
+}
+
+.ambulances-table th:nth-child(3),
+.ambulances-table td:nth-child(3) {
+  width: 25%;
+}
+
+.ambulances-table th:nth-child(4),
+.ambulances-table td:nth-child(4) {
+  width: 22%;
+}
+
+.ambulances-table th:last-child,
+.ambulances-table td:last-child {
+  width: 50px;
+  min-width: 50px;
+
+  padding-left: 4px;
+  padding-right: 12px;
+}
+
+/* TABLE BODY */
+
+.ambulances-table td {
+  height: 65px;
+
+  padding: 10px 16px;
+
+  border-bottom: 1px solid var(--border);
+
+  color: var(--mainText);
+
+  font-size: 13px;
+
+  white-space: nowrap;
+}
+
+.ambulances-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ambulances-table tbody tr:hover {
+  background-color: #f6f8fa;
+}
+
+/* INFORMATION */
+
+.ambulances-table__id {
+  color: var(--mainText);
+
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.ambulances-table__registration {
+  color: var(--secondaryText);
+
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+}
+
+/* EMPTY TABLE */
+
+.ambulances-table__empty {
+  height: 110px !important;
+
+  color: var(--secondaryText) !important;
+
+  text-align: center;
+}
+
+/* ==========================================
+   STATUS BADGES
+========================================== */
+
+.ambulances-badge {
+  display: inline-flex;
+  align-items: center;
+
+  min-height: 25px;
+
+  padding: 0 9px;
+  gap: 7px;
+
+  border-radius: 6px;
+
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+
+  white-space: nowrap;
+}
+
+.ambulances-badge__dot {
+  width: 7px;
+  height: 7px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+}
+
+/* AVAILABLE */
+
+.ambulances-badge--available {
+  background-color: #e9f5ea;
+  color: var(--success);
+}
+
+.ambulances-badge--available .ambulances-badge__dot {
+  background-color: var(--success);
+}
+
+/* UNAVAILABLE */
+
+.ambulances-badge--unavailable {
+  background-color: #f1f2f4;
+  color: #707783;
+}
+
+.ambulances-badge--unavailable .ambulances-badge__dot {
+  background-color: #858b95;
+}
+
+/* ONLINE */
+
+.ambulances-badge--online {
+  background-color: #e9f5ea;
+  color: var(--success);
+}
+
+.ambulances-badge--online .ambulances-badge__dot {
+  background-color: var(--success);
+}
+
+/* OFFLINE */
+
+.ambulances-badge--offline {
+  background-color: var(--mainBg);
+  color: var(--secondaryText);
+}
+
+.ambulances-badge--offline .ambulances-badge__dot {
+  background-color: var(--secondaryText);
+}
+
+/* ==========================================
+   ROW ACTIONS
+========================================== */
+
+.ambulances-table__actions {
+  text-align: right;
+}
+
+.ambulances-actions {
+  position: relative;
+  z-index: 1;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ambulances-actions--open {
+  z-index: 50;
+}
+
+.ambulances-actions__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 32px;
+  height: 32px;
+
+  padding: 0;
+
+  border: 1px solid transparent;
+  border-radius: 50%;
+
+  background-color: transparent;
+  color: var(--secondaryText);
+
+  cursor: pointer;
+
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+.ambulances-actions__trigger:hover,
+.ambulances-actions__trigger--active {
+  border-color: var(--border);
+
+  background-color: var(--mainBg);
+  color: var(--mainText);
+}
+
+.ambulances-actions__trigger:focus-visible {
+  outline: 2px solid var(--mainColor);
+  outline-offset: 2px;
+}
+
+/* ==========================================
+   ACTION MENU
+========================================== */
+
+.ambulances-actions__menu {
+  position: absolute;
+  right: 0;
+
+  z-index: 999;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 145px;
+
+  padding: 5px;
+
+  background-color: var(--lightElement);
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  box-shadow: 0 5px 18px rgba(36, 36, 37, 0.1);
+}
+
+.ambulances-actions__menu--below {
+  top: calc(100% + 5px);
+}
+
+.ambulances-actions__menu--above {
+  bottom: calc(100% + 5px);
+}
+
+.ambulances-actions__menu button {
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-height: 35px;
+
+  padding: 0 9px;
+  gap: 9px;
+
+  border: none;
+  border-radius: 5px;
+
+  background-color: transparent;
+  color: var(--mainText);
+
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+
+  text-align: left;
+
+  cursor: pointer;
+}
+
+.ambulances-actions__menu button:hover {
+  background-color: var(--mainBg);
+}
+
+.ambulances-actions__menu button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ambulances-actions__menu .ambulances-actions__delete {
+  color: var(--danger);
+}
+
+.ambulances-actions__menu .ambulances-actions__delete:hover {
+  background-color: #fce9e9;
+}
+
+/* ==========================================
+   FLOATING ACTION MENU
+========================================== */
+
+.ambulances-actions__menu--portal {
+  position: fixed;
+
+  top: 0;
+  left: 0;
+  right: auto;
+  bottom: auto;
+
+  z-index: 10000;
+}
+
+/* ==========================================
+   MODAL OVERLAY
+========================================== */
+
+.ambulances-modal-overlay {
+  position: fixed;
+  inset: 0;
+
+  z-index: 11000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background-color: rgba(22, 22, 22, 0.35);
+}
+
+/* ==========================================
+   MODAL
+========================================== */
+
+.ambulances-modal {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 440px;
+
+  background-color: var(--lightElement);
+
+  border: 1px solid var(--border);
+  border-radius: 11px;
+
+  box-shadow: 0 12px 35px rgba(22, 22, 22, 0.14);
+}
+
+/* MODAL HEADER */
+
+.ambulances-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  padding: 22px 22px 18px;
+  gap: 16px;
+
+  border-bottom: 1px solid var(--border);
+
+  border-radius: 11px 11px 0 0;
+}
+
+.ambulances-modal__header h2 {
+  margin: 0;
+
+  color: var(--mainText);
+
+  font-size: 17px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.ambulances-modal__header p {
+  margin: 6px 0 0;
+
+  color: var(--secondaryText);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* CLOSE BUTTON */
+
+.ambulances-modal__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 31px;
+  height: 31px;
+
+  padding: 0;
+
+  border: 1px solid transparent;
+  border-radius: 7px;
+
+  background-color: transparent;
+  color: var(--secondaryText);
+
+  cursor: pointer;
+}
+
+.ambulances-modal__close:hover {
+  background-color: var(--mainBg);
+  color: var(--mainText);
+}
+
+.ambulances-modal__close:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   MODAL FORM
+========================================== */
+
+.ambulances-modal__form {
+  display: flex;
+  flex-direction: column;
+
+  padding: 22px;
+
+  gap: 19px;
+}
+
+.ambulances-modal__field {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+}
+
+/* ==========================================
+   SPLIT REGISTRATION INPUTS
+========================================== */
+
+.ambulances-registration-fields {
+  display: grid;
+  grid-template-columns: 1.5fr 0.75fr 0.85fr;
+
+  width: 100%;
+
+  gap: 9px;
+}
+
+.ambulances-registration-fields__item {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+
+  gap: 6px;
+}
+
+.ambulances-registration-fields__item > label {
+  color: var(--secondaryText);
+
+  font-size: 10px;
+  font-weight: var(--font-weight-medium);
+}
+
+.ambulances-registration-fields__item input {
+  width: 100%;
+  min-width: 0;
+
+  padding: 0 7px;
+
+  text-align: center;
+
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+
+  letter-spacing: 0.04em;
+}
+
+.ambulances-modal__field input,
+.ambulances-modal__readonly {
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  height: 42px;
+
+  padding: 0 12px;
+
+  border: 1px solid var(--border);
+  border-radius: 7px;
+
+  background-color: var(--lightElement);
+  color: var(--mainText);
+
+  font-family: var(--font-family);
+  font-size: 13px;
+}
+
+.ambulances-modal__field input {
+  outline: none;
+}
+
+.ambulances-modal__field input:focus {
+  border-color: #b9cbe6;
+}
+
+.ambulances-modal__field input::placeholder {
+  color: var(--secondaryText);
+}
+
+.ambulances-modal__readonly {
+  background-color: var(--mainBg);
+  color: var(--secondaryText);
+
+  font-weight: var(--font-weight-medium);
+}
+
+.ambulances-modal__hint {
+  color: var(--secondaryText);
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.ambulances-modal__error {
+  margin: -5px 0 0;
+
+  color: var(--danger);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ==========================================
+   CUSTOM AVAILABILITY PICKER
+========================================== */
+
+.ambulances-picker {
+  position: relative;
+
+  width: 100%;
+}
+
+/* TRIGGER */
+
+.ambulances-picker__trigger {
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-height: 62px;
+
+  padding: 10px 12px;
+  gap: 11px;
+
+  border: 1px solid var(--border);
+  border-radius: 9px;
+
+  background-color: var(--lightElement);
+  color: var(--mainText);
+
+  text-align: left;
+
+  cursor: pointer;
+
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.ambulances-picker__trigger:hover {
+  background-color: var(--mainBg);
+}
+
+.ambulances-picker__trigger:focus-visible,
+.ambulances-picker--open .ambulances-picker__trigger {
+  outline: none;
+
+  border-color: #b9cbe6;
+
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.08);
+}
+
+/* SELECTED ICON */
+
+.ambulances-picker__selected-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 36px;
+  height: 36px;
+
+  border-radius: 8px;
+}
+
+.ambulances-picker__trigger--available .ambulances-picker__selected-icon {
+  background-color: #e9f5ea;
+  color: var(--success);
+}
+
+.ambulances-picker__trigger--unavailable .ambulances-picker__selected-icon {
+  background-color: #f1f2f4;
+  color: #707783;
+}
+
+/* SELECTED TEXT */
+
+.ambulances-picker__selected-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  min-width: 0;
+
+  gap: 4px;
+}
+
+.ambulances-picker__selected-content strong {
+  color: var(--mainText);
+
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.ambulances-picker__selected-content small {
+  color: var(--secondaryText);
+
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* CHEVRON */
+
+.ambulances-picker__chevron {
+  flex-shrink: 0;
+
+  color: var(--secondaryText);
+
+  transition: transform 150ms ease;
+}
+
+.ambulances-picker--open .ambulances-picker__chevron {
+  transform: rotate(180deg);
+}
+
+/* OPTIONS MENU */
+
+.ambulances-picker__menu {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+
+  z-index: 120;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+
+  padding: 5px;
+  gap: 3px;
+
+  border: 1px solid var(--border);
+  border-radius: 9px;
+
+  background-color: var(--lightElement);
+
+  box-shadow: 0 9px 26px rgba(36, 36, 37, 0.12);
+}
+
+/* OPTION */
+
+.ambulances-picker__option {
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-height: 57px;
+
+  padding: 9px;
+  gap: 10px;
+
+  border: 1px solid transparent;
+  border-radius: 7px;
+
+  background-color: transparent;
+  color: var(--mainText);
+
+  text-align: left;
+
+  cursor: pointer;
+
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.ambulances-picker__option:hover {
+  background-color: var(--mainBg);
+}
+
+.ambulances-picker__option--selected {
+  border-color: var(--border);
+  background-color: var(--mainBg);
+}
+
+/* OPTION ICON */
+
+.ambulances-picker__option-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 34px;
+  height: 34px;
+
+  border-radius: 8px;
+}
+
+.ambulances-picker__option--available .ambulances-picker__option-icon {
+  background-color: #e9f5ea;
+  color: var(--success);
+}
+
+.ambulances-picker__option--unavailable .ambulances-picker__option-icon {
+  background-color: #f1f2f4;
+  color: #707783;
+}
+
+/* OPTION TEXT */
+
+.ambulances-picker__option-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  gap: 4px;
+}
+
+.ambulances-picker__option-content strong {
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.ambulances-picker__option-content small {
+  color: var(--secondaryText);
+
+  font-size: 10px;
+}
+
+/* SELECTED CHECK */
+
+.ambulances-picker__check {
+  flex-shrink: 0;
+
+  color: var(--mainColor);
+}
+
+/* ==========================================
+   MODAL ACTIONS
+========================================== */
+
+.ambulances-modal__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  padding-top: 6px;
+  gap: 9px;
+}
+
+.ambulances-modal__actions button {
+  min-height: 37px;
+
+  padding: 0 14px;
+
+  border-radius: 7px;
+
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+
+  cursor: pointer;
+}
+
+.ambulances-modal__actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ambulances-modal__cancel {
+  border: 1px solid var(--border);
+
+  background-color: var(--lightElement);
+  color: var(--mainText);
+}
+
+.ambulances-modal__cancel:hover:not(:disabled) {
+  background-color: var(--mainBg);
+}
+
+.ambulances-modal__submit {
+  border: 1px solid var(--mainColor);
+
+  background-color: var(--mainColor);
+  color: var(--white);
+}
+
+.ambulances-modal__submit:hover:not(:disabled) {
+  background-color: #2f70d6;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 600px) {
+  .ambulances-panel__header {
+    align-items: flex-start;
+    flex-direction: column;
+
+    padding: 15px;
+  }
+
+  .ambulances-add-button {
+    width: 100%;
+  }
+
+  .ambulances-table {
+    min-width: 700px;
+  }
+
+  .ambulances-modal__header,
+  .ambulances-modal__form {
+    padding-left: 17px;
+    padding-right: 17px;
+  }
+}

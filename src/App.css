@@ -1,0 +1,24 @@
+.app-root {
+  width: 100%;
+  height: 100vh;
+}
+
+/* Temporary page content */
+
+.page-placeholder {
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-height: 180px;
+
+  padding: 24px;
+
+  background-color: var(--lightElement);
+
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+
+  color: var(--secondaryText);
+  font-size: 14px;
+}

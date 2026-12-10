@@ -1,0 +1,20 @@
+:root {
+  --mainColor: #3b82f6;
+
+  --mainText: #242425;
+  --mainBg: #f2f6fa;
+
+  --lightElement: #f9fbfc;
+  --secondaryText: #7a818d;
+
+  --border: #e2e8f0;
+
+  --danger: #c62828;
+  --success: #248d25;
+  --warning: #ef6c00;
+
+  /* ADDITIONAL INTERFACE COLORS */
+
+  --activeNavBg: #dae8ff;
+  --white: #ffffff;
+}
