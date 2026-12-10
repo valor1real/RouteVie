@@ -1,0 +1,756 @@
+[
+    {
+        "id": "f1c56a6106d5a352",
+        "type": "tab",
+        "label": "RouteVie - Pro V5 (Sécurité Bilatérale)",
+        "disabled": false,
+        "info": "# RouteVie V5 - Orchestration temps réel\n\n## Fonctionnement\n1. **Topologie** : GET /api/feux-tricolores au démarrage puis toutes les 5 min (feux, carrefours, zones 700m / 300m).\n2. **Ambulance -> Node-RED** : MQTT `routevie/ambulances/+/telemetry`, chiffré AES-128-CBC + HMAC-SHA256 + numéro de séquence anti-rejeu. Normalisation GPS, vitesse (Haversine) et direction.\n3. **Mission** : POST /api/mission à chaque position ; l'id_mission est mémorisé.\n4. **Détection** : zone 700m ou 300m d'un feu + sens compatible. Le feu ciblé est suivi jusqu'à son dépassement.\n5. **Arbitrage par carrefour** : une seule ambulance gagne (CRITIQUE > distance > vitesse > ancienneté) et garde la main. Son feu reçoit PRIORITE_VERT, les autres feux du carrefour BLOQUER_ROUGE.\n6. **Envoi aux feux** : `routevie/feux/<id>/commande`, enveloppe {iv, data} (AES-128-CBC de {seq, hmac, payload}), QoS 1, non retenu.\n7. **Fin de priorité** : quand plus aucune ambulance ne demande le carrefour, chaque feu reçoit NORMAL.\n8. **Historique** : POST /api/mission/historique **une seule fois, à la sortie de zone** de l'ambulance.\n\n## Règle d'envoi aux feux : un ordre = un paquet\nNode-RED mémorise le dernier ordre envoyé à chaque feu (`etat_commande_feux`). Un paquet n'est émis que si l'état voulu change (NORMAL -> PRIORITE_VERT / BLOQUER_ROUGE -> NORMAL). Pas de répétition, pas de signal de vie.\nPaquet avant chiffrement : `{\"id_feu\":3,\"carrefour\":1,\"commande\":\"PRIORITE_VERT\",\"mode\":\"URGENCE\"}` (NORMAL : commande = COMMANDE_NORMAL, mode = MODE_NORMAL).\n\n## Sortie de zone (historique)\nLe passage est enregistré quand l'ambulance cesse d'être suivie sur un feu : feu dépassé, éloignement > DISTANCE_SUIVI_M, mauvais sens, ou statut FIN. La couleur de LED est la dernière connue de l'arbitrage (VERT = ambulance gagnante, ROUGE = en attente). Une ambulance qui perd sa connexion n'est pas historisée (sa sortie n'est pas vérifiée).\n\n## Watchdog (1 s)\nSans télémétrie, aucun évènement ne se produit : le watchdog supprime les demandes des ambulances muettes depuis EXPIRATION_MS et déclenche le NORMAL.\n\n## Variables d'environnement de l'onglet\nBACKEND_URL, NODE_RED_API_KEY, AES_KEY (16 caractères), HMAC_SECRET, ALLOW_PLAIN_TEST (false en production), EXPIRATION_MS, DISTANCE_SUIVI_M, NORMAL_AU_DEMARRAGE (true = NORMAL envoyé une fois à chaque feu nouvellement chargé), COMMANDE_NORMAL, MODE_NORMAL, MODE_URGENCE.\n\n## Maintenance\n* **Forcer NORMAL** : annule les priorités et envoie NORMAL une fois à chaque feu.\n* **Reset suivis** : à utiliser après un redémarrage de l'ESP32 ambulance (sinon « Rejeu bloqué »).\n* **Erreurs du flow** : tout échec d'un nœud est affiché dans « Debug Erreurs ».\n",
+        "env": [
+            {
+                "name": "BACKEND_URL",
+                "value": "http://100.95.121.62:3000",
+                "type": "str"
+            },
+            {
+                "name": "NODE_RED_API_KEY",
+                "value": "300bbacf0c475efbc639fe932dd9fc7da46cd556306d9a84a3bc32152d67e820",
+                "type": "str"
+            },
+            {
+                "name": "AES_KEY",
+                "value": "RouteVieAES128!!",
+                "type": "str"
+            },
+            {
+                "name": "HMAC_SECRET",
+                "value": "RouteVie_HMAC_2026",
+                "type": "str"
+            },
+            {
+                "name": "ALLOW_PLAIN_TEST",
+                "value": "false",
+                "type": "str"
+            },
+            {
+                "name": "EXPIRATION_MS",
+                "value": "15000",
+                "type": "num"
+            },
+            {
+                "name": "DISTANCE_SUIVI_M",
+                "value": "900",
+                "type": "num"
+            },
+            {
+                "name": "NORMAL_AU_DEMARRAGE",
+                "value": "false",
+                "type": "str"
+            },
+            {
+                "name": "COMMANDE_NORMAL",
+                "value": "RETOUR_NORMAL",
+                "type": "str"
+            },
+            {
+                "name": "MODE_NORMAL",
+                "value": "NORMAL",
+                "type": "str"
+            },
+            {
+                "name": "MODE_URGENCE",
+                "value": "URGENCE",
+                "type": "str"
+            }
+        ]
+    },
+    {
+        "id": "db2223481d406314",
+        "type": "comment",
+        "z": "f1c56a6106d5a352",
+        "name": "TOPOLOGIE DES FEUX",
+        "info": "GET /api/feux-tricolores au démarrage puis toutes les 5 min.",
+        "x": 200,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "12e5e8aef5a3a91d",
+        "type": "inject",
+        "z": "f1c56a6106d5a352",
+        "name": "Charger la topologie (démarrage / 5 min)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "300",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "1",
+        "topic": "",
+        "payload": "{}",
+        "payloadType": "json",
+        "x": 210,
+        "y": 80,
+        "wires": [
+            [
+                "d1d7a2eabf433363"
+            ]
+        ]
+    },
+    {
+        "id": "d1d7a2eabf433363",
+        "type": "function",
+        "z": "f1c56a6106d5a352",
+        "name": "Préparer GET /api/feux-tricolores",
+        "func": "const baseUrl = (env.get(\"BACKEND_URL\") || \"http://localhost:3000\").replace(/\\/$/, \"\");\nconst apiKey = (env.get(\"NODE_RED_API_KEY\") || \"\").trim();\n\nmsg.method = \"GET\";\nmsg.url = baseUrl + \"/api/feux-tricolores\";\nmsg.headers = {\n    \"Accept\": \"application/json\",\n    \"x-routevie-iot-key\": apiKey\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 560,
+        "y": 80,
+        "wires": [
+            [
+                "7136817634679f0b"
+            ]
+        ]
+    },
+    {
+        "id": "7136817634679f0b",
+        "type": "http request",
+        "z": "f1c56a6106d5a352",
+        "name": "GET /api/feux-tricolores",
+        "method": "use",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 850,
+        "y": 80,
+        "wires": [
+            [
+                "ea9303e7fdcdb528"
+            ]
+        ]
+    },
+    {
+        "id": "ea9303e7fdcdb528",
+        "type": "function",
+        "z": "f1c56a6106d5a352",
+        "name": "Indexer Feux & Carrefours (700m/300m)",
+        "func": "const code = Number(msg.statusCode);\nif (Number.isFinite(code) && (code < 200 || code >= 300)) {\n    node.error(`[GET /api/feux-tricolores] HTTP ${code}: ${JSON.stringify(msg.payload)}`, msg);\n    node.status({ fill: \"red\", shape: \"dot\", text: \"HTTP \" + code });\n    return null;\n}\n\nlet body = msg.payload;\nif (typeof body === \"string\") {\n    try {\n        body = JSON.parse(body);\n    } catch (e) {\n        node.error(\"[TOPOLOGIE] Réponse JSON invalide: \" + e.message, msg);\n        return null;\n    }\n}\n\nconst listeFeux = Array.isArray(body)\n    ? body\n    : (Array.isArray(body && body.feux) ? body.feux : []);\n\nfunction toNumOrNull(val) {\n    if (val === null || val === undefined || val === \"\") return null;\n    const n = Number(val);\n    return Number.isFinite(n) ? n : null;\n}\n\nfunction normaliserZone(latMin, latMax, lonMin, lonMax) {\n    if (latMin === null || latMax === null || lonMin === null || lonMax === null) return null;\n    return {\n        latmin: Math.min(latMin, latMax),\n        latmax: Math.max(latMin, latMax),\n        longmin: Math.min(lonMin, lonMax),\n        longmax: Math.max(lonMin, lonMax)\n    };\n}\n\nfunction parseZoneObj(rawZone) {\n    if (!rawZone) return null;\n    let z = rawZone;\n    if (typeof z === \"string\") {\n        try { z = JSON.parse(z); } catch (e) { return null; }\n    }\n    if (typeof z !== \"object\") return null;\n    return normaliserZone(\n        toNumOrNull(z.latmin ?? z.latMin ?? z.min_lat),\n        toNumOrNull(z.latmax ?? z.latMax ?? z.max_lat),\n        toNumOrNull(z.longmin ?? z.lonMin ?? z.min_lon),\n        toNumOrNull(z.longmax ?? z.lonMax ?? z.max_lon)\n    );\n}\n\nfunction buildZoneFromFields(feu, prefix) {\n    return normaliserZone(\n        toNumOrNull(feu[`latmin_${prefix}`] ?? feu[`latMin_${prefix}`]),\n        toNumOrNull(feu[`latmax_${prefix}`] ?? feu[`latMax_${prefix}`]),\n        toNumOrNull(feu[`longmin_${prefix}`] ?? feu[`lonMin_${prefix}`]),\n        toNumOrNull(feu[`longmax_${prefix}`] ?? feu[`lonMax_${prefix}`])\n    );\n}\n\nfunction calculerZoneBox(lat, lon, rayonMetres) {\n    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;\n    const dLat = rayonMetres / 111320;\n    const cosLat = Math.max(Math.cos(lat * Math.PI / 180), 0.01);\n    const dLon = rayonMetres / (111320 * cosLat);\n    return {\n        latmin: lat - dLat,\n        latmax: lat + dLat,\n        longmin: lon - dLon,\n        longmax: lon + dLon\n    };\n}\n\nconst feuxZones = {};\nconst carrefoursFeux = {};\nconst carrefoursInfos = {};\n\nconst cfgNum = (nom, def) => { const raw = env.get(nom); if (raw === undefined || raw === null || raw === \"\") return def; const v = Number(raw); return Number.isFinite(v) ? v : def; };\nconst cfgBool = (nom, def) => { const raw = env.get(nom); if (raw === undefined || raw === null || raw === \"\") return def; return String(raw).toLowerCase() === \"true\"; };\nconst cfgStr = (nom, def) => { const raw = env.get(nom); return (raw === undefined || raw === null || String(raw).trim() === \"\") ? def : String(raw).trim(); };\nconst syncDemarrage = cfgBool(\"NORMAL_AU_DEMARRAGE\", true);\nconst feuxConnus = flow.get(\"feux_connus\") || {};\nconst etatCmd = flow.get(\"etat_commande_feux\") || {};\nlet nbNouveaux = 0;\n\nfor (const f of listeFeux) {\n    if (!f || typeof f !== \"object\") continue;\n\n    const rawId = f.id_feu ?? f.id;\n    if (rawId === undefined || rawId === null || rawId === \"\") continue;\n\n    const idFeu = String(rawId);\n    const idCarrefour = String(f.id_carrefour ?? f.carrefour_id ?? (\"CAR_\" + idFeu));\n    const lat = toNumOrNull(f.latitude ?? f.lat);\n    const lon = toNumOrNull(f.longitude ?? f.lon ?? f.lng);\n\n    if (lat === null || lon === null) {\n        node.warn(\"[TOPOLOGIE] Feu ignoré (GPS invalide) id_feu=\" + idFeu);\n        continue;\n    }\n\n    const sens = String(f.sens ?? \"NORD\").toUpperCase().trim();\n    const capDeg = toNumOrNull(f.cap_deg ?? f.angle ?? f.bearing);\n\n    const zone300 = parseZoneObj(f.zone_300m)\n        || buildZoneFromFields(f, \"zone_300m\")\n        || calculerZoneBox(lat, lon, 300);\n\n    const zone700 = parseZoneObj(f.zone_700m)\n        || buildZoneFromFields(f, \"zone_700m\")\n        || calculerZoneBox(lat, lon, 700);\n\n    feuxZones[idFeu] = {\n        id_feu: idFeu,\n        id_carrefour: idCarrefour,\n        nom_carrefour: f.nom_carrefour ?? (\"Carrefour \" + idCarrefour),\n        lat,\n        lon,\n        sens,\n        cap_deg: capDeg,\n        temps_feu: toNumOrNull(f.temps_feu) ?? 30,\n        zone_300m: zone300,\n        zone_700m: zone700\n    };\n\n    // Nouveau feu jamais vu : option NORMAL_AU_DEMARRAGE = lui envoyer l'état NORMAL une seule fois\n    if (!feuxConnus[idFeu]) {\n        feuxConnus[idFeu] = true;\n        nbNouveaux++;\n        if (syncDemarrage) etatCmd[idFeu] = \"INCONNU\";   // l'arbitrage enverra NORMAL une seule fois\n    }\n\n    if (!carrefoursFeux[idCarrefour]) carrefoursFeux[idCarrefour] = [];\n    if (!carrefoursFeux[idCarrefour].includes(idFeu)) carrefoursFeux[idCarrefour].push(idFeu);\n\n    carrefoursInfos[idCarrefour] = {\n        id_carrefour: idCarrefour,\n        nom: f.nom_carrefour ?? (\"Carrefour \" + idCarrefour),\n        lat,\n        lon,\n        nb_feux: carrefoursFeux[idCarrefour].length\n    };\n}\n\nglobal.set(\"feux_zones\", feuxZones);\nglobal.set(\"carrefours_feux\", carrefoursFeux);\nglobal.set(\"carrefours_infos\", carrefoursInfos);\nflow.set(\"feux_connus\", feuxConnus);\nflow.set(\"etat_commande_feux\", etatCmd);\n\nmsg.payload = {\n    status: \"ok\",\n    nb_feux: Object.keys(feuxZones).length,\n    nb_carrefours: Object.keys(carrefoursFeux).length,\n    nouveaux_feux: nbNouveaux\n};\nnode.status({ fill: \"green\", shape: \"dot\", text: msg.payload.nb_feux + \" feux / \" + msg.payload.nb_carrefours + \" carrefours\" });\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1160,
+        "y": 80,
+        "wires": [
+            [
+                "a3f7e60cab73e329"
+            ]
+        ]
+    },
+    {
+        "id": "a3f7e60cab73e329",
+        "type": "debug",
+        "z": "f1c56a6106d5a352",
+        "name": "Debug Topologie Feux",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload.nb_feux & ' feux'",
+        "statusType": "auto",
+        "x": 1460,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "fc14fa547941e3cd",
+        "type": "comment",
+        "z": "f1c56a6106d5a352",
+        "name": "AMBULANCE -> DÉTECTION -> ARBITRAGE -> FEUX",
+        "info": "Télémétrie chiffrée -> normalisation -> détection zones/sens -> arbitrage par carrefour -> un ordre chiffré par changement d'état.",
+        "x": 200,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "ad1d089cd27471d3",
+        "type": "mqtt in",
+        "z": "f1c56a6106d5a352",
+        "name": "MQTT Télémétrie Ambulances",
+        "topic": "routevie/ambulances/+/telemetry",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "f915d217dbbf45c8",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 260,
+        "wires": [
+            [
+                "1260070b88d3d3da"
+            ]
+        ]
+    },
+    {
+        "id": "1260070b88d3d3da",
+        "type": "function",
+        "z": "f1c56a6106d5a352",
+        "name": "Vérifier & Déchiffrer Ambulance (AES/HMAC/Seq)",
+        "func": "// Sécurité entrante : Ambulance -> Node-RED (AES-128-CBC + HMAC-SHA256 + anti-rejeu par séquence)\nconst AES_KEY_STR = env.get(\"AES_KEY\") || \"\";\nconst HMAC_SECRET = env.get(\"HMAC_SECRET\") || \"\";\nconst ALLOW_PLAIN = String(env.get(\"ALLOW_PLAIN_TEST\") || \"false\").toLowerCase() === \"true\";\n\nif (Buffer.byteLength(AES_KEY_STR, \"utf8\") !== 16 || !HMAC_SECRET) {\n    node.error(\"[SECURITE AMB] AES_KEY (16 octets) ou HMAC_SECRET manquant dans les variables d'environnement de l'onglet\");\n    return null;\n}\nconst AES_KEY = Buffer.from(AES_KEY_STR, \"utf8\");\n\ntry {\n    const envObj = (typeof msg.payload === \"string\") ? JSON.parse(msg.payload) : msg.payload;\n\n    // Mode test local : JSON clair (uniquement si ALLOW_PLAIN_TEST=true)\n    if (envObj && typeof envObj === \"object\" && !envObj.iv && !envObj.data) {\n        if (!ALLOW_PLAIN) {\n            node.status({ fill: \"red\", shape: \"dot\", text: \"JSON clair refusé\" });\n            node.warn(\"[SECURITE AMB] Message non chiffré refusé (ALLOW_PLAIN_TEST=false)\");\n            return null;\n        }\n        node.status({ fill: \"blue\", shape: \"ring\", text: \"JSON clair (test local)\" });\n        msg.payload = envObj;\n        return msg;\n    }\n\n    if (!envObj || typeof envObj.iv !== \"string\" || typeof envObj.data !== \"string\") {\n        node.warn(\"[SECURITE AMB] Format enveloppe invalide (iv/data manquant)\");\n        return null;\n    }\n\n    const decipher = crypto.createDecipheriv(\"aes-128-cbc\", AES_KEY, Buffer.from(envObj.iv, \"hex\"));\n    let decrypted = decipher.update(envObj.data, \"hex\", \"utf8\");\n    decrypted += decipher.final(\"utf8\");\n    const interne = JSON.parse(decrypted);\n\n    const cleSeq = \"seq_amb_\" + (msg.topic || \"amb01\");\n    const dernierSeq = flow.get(cleSeq) || 0;\n    if (!interne.seq || Number(interne.seq) <= dernierSeq) {\n        node.status({ fill: \"red\", shape: \"dot\", text: \"Rejeu bloqué seq=\" + interne.seq });\n        node.warn(\"[SECURITE AMB] Alerte rejeu bloquée : seq=\" + interne.seq + \" <= \" + dernierSeq);\n        return null;\n    }\n\n    const payloadStr = (typeof interne.payload === \"string\") ? interne.payload : JSON.stringify(interne.payload);\n    const hmacCalcule = crypto.createHmac(\"sha256\", HMAC_SECRET)\n        .update(payloadStr + \":\" + interne.seq)\n        .digest(\"hex\");\n\n    const a = Buffer.from(String(hmacCalcule), \"utf8\");\n    const b = Buffer.from(String(interne.hmac || \"\"), \"utf8\");\n    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {\n        node.status({ fill: \"red\", shape: \"dot\", text: \"HMAC invalide\" });\n        node.warn(\"[SECURITE AMB] Alerte intégrité : signature HMAC invalide !\");\n        return null;\n    }\n\n    flow.set(cleSeq, Number(interne.seq));\n    msg.payload = (typeof interne.payload === \"string\") ? JSON.parse(interne.payload) : interne.payload;\n    node.status({ fill: \"green\", shape: \"dot\", text: \"OK seq=\" + interne.seq });\n    return msg;\n\n} catch (err) {\n    node.status({ fill: \"red\", shape: \"ring\", text: \"Erreur AES/JSON\" });\n    node.warn(\"[SECURITE AMB] Échec déchiffrement AES-128: \" + err.message);\n    return null;\n}",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "crypto",
+                "module": "crypto"
+            }
+        ],
+        "x": 500,
+        "y": 260,
+        "wires": [
+            [
+                "216ee01f7626df31",
+                "5db6d9e212405870"
+            ]
+        ]
+    },
+    {
+        "id": "216ee01f7626df31",
+        "type": "function",
+        "z": "f1c56a6106d5a352",
+        "name": "Normaliser AMB + Vitesse (Haversine)",
+        "func": "const raw = (typeof msg.payload === \"string\") ? JSON.parse(msg.payload) : msg.payload;\nif (!raw || typeof raw !== \"object\") return null;\n\nconst gps = (raw.gps && typeof raw.gps === \"object\") ? raw.gps : raw;\nconst lat = Number(gps.latitude ?? gps.lat);\nconst lon = Number(gps.longitude ?? gps.lon ?? gps.lng);\n\nif (!Number.isFinite(lat) || !Number.isFinite(lon)) {\n    node.warn(\"[AMB] Coordonnées GPS invalides ignorées: \" + JSON.stringify(raw));\n    return null;\n}\n\nconst topicParts = String(msg.topic || \"\").split(\"/\");\nconst idAmb = String(raw.id_ambulance ?? raw.ambulance_id ?? (topicParts[2] || \"1\"));\nconst idHopital = raw.id_hopital ?? raw.hopital_id ?? null;\nconst statut = String(raw.statut || raw.mission || \"EN_COURS\").toUpperCase().trim();\nconst urgence = String(raw.urgence || \"NORMALE\").toUpperCase().trim();\nconst now = Date.now();\n\nfunction haversineMeters(lat1, lon1, lat2, lon2) {\n    const R = 6371000;\n    const toRad = (deg) => deg * Math.PI / 180;\n    const dLat = toRad(lat2 - lat1);\n    const dLon = toRad(lon2 - lon1);\n    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +\n              Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *\n              Math.sin(dLon / 2) * Math.sin(dLon / 2);\n    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));\n}\n\nconst prevKey = \"prev_pos_amb_\" + idAmb;\nconst prev = flow.get(prevKey);\nlet vitesseKmh = Number(raw.vitesse_kmh ?? raw.vitesse ?? 0) || 0;\nlet deltaLat = 0;\nlet deltaLon = 0;\n\nconst STALE_SEC = 20; // au-delà, l'ancienne position n'est plus fiable pour déduire le sens\nif (prev && Number.isFinite(prev.lat) && Number.isFinite(prev.lon)) {\n    const dtSec = (now - prev.ts) / 1000;\n    if (dtSec <= STALE_SEC) {\n        deltaLat = lat - prev.lat;\n        deltaLon = lon - prev.lon;\n        if (dtSec > 0.2 && !raw.vitesse_kmh && !raw.vitesse) {\n            const distM = haversineMeters(prev.lat, prev.lon, lat, lon);\n            vitesseKmh = Math.round(((distM / dtSec) * 3.6) * 10) / 10;\n        }\n    }\n}\n\n// Fin de mission : on oublie la position pour que la mission suivante reparte de zéro\nflow.set(prevKey, statut === \"FIN\" ? null : { lat, lon, ts: now });\n\nmsg.payload = {\n    id_ambulance: idAmb,\n    id_hopital: idHopital,\n    statut,\n    urgence,\n    lat,\n    lon,\n    delta_lat: deltaLat,\n    delta_lon: deltaLon,\n    vitesse_kmh: vitesseKmh,\n    ts: now\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 880,
+        "y": 260,
+        "wires": [
+            [
+                "a0c9db1afd4a58b2",
+                "d8ecdc70e97705f3"
+            ]
+        ]
+    },
+    {
+        "id": "a0c9db1afd4a58b2",
+        "type": "function",
+        "z": "f1c56a6106d5a352",
+        "name": "Préparer POST /api/mission",
+        "func": "const data = msg.payload;\nconst baseUrl = (env.get(\"BACKEND_URL\") || \"http://localhost:3000\").replace(/\\/$/, \"\");\nconst apiKey = (env.get(\"NODE_RED_API_KEY\") || \"\").trim();\nconst etatKey = \"etat_amb_\" + data.id_ambulance;\nconst etatActuel = flow.get(etatKey) || {};\n\nmsg.ambData = data;\nmsg.etatKey = etatKey;\nmsg.method = \"POST\";\nmsg.url = baseUrl + \"/api/mission\";\nmsg.headers = {\n    \"Content-Type\": \"application/json\",\n    \"Accept\": \"application/json\",\n    \"x-routevie-iot-key\": apiKey\n};\n\nmsg.payload = {\n    id_ambulance: Number(data.id_ambulance) || data.id_ambulance,\n    id_hopital: data.id_hopital,\n    statut: data.statut,\n    urgence: data.urgence,\n    gps: {\n        latitude: data.lat,\n        longitude: data.lon\n    }\n};\n\nif (etatActuel.id_mission && data.statut !== \"DEMARRER\") {\n    msg.payload.id_mission = etatActuel.id_mission;\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1200,
+        "y": 200,
+        "wires": [
+            [
+                "97b4f6d75210efdc",
+                "1b95145cda75f847"
+            ]
+        ]
+    },
+    {
+        "id": "1b95145cda75f847",
+        "type": "debug",
+        "z": "f1c56a6106d5a352",
+        "name": "Debug Requête Mission",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1500,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "97b4f6d75210efdc",
+        "type": "http request",
+        "z": "f1c56a6106d5a352",
+        "name": "POST /api/mission",
+        "method": "use",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 1460,
+        "y": 200,
+        "wires": [
+            [
+                "b73eb51e80199b33"
+            ]
+        ]
+    },
+    {
+        "id": "b73eb51e80199b33",
+        "type": "function",
+        "z": "f1c56a6106d5a352",
+        "name": "Mémoriser id_mission",
+        "func": "if (msg.statusCode && msg.statusCode >= 400) {\n    node.error(\"[POST /api/mission] HTTP \" + msg.statusCode + \": \" + JSON.stringify(msg.payload), msg);\n    node.status({ fill: \"red\", shape: \"dot\", text: \"HTTP \" + msg.statusCode });\n    return null;\n}\n\nconst res = msg.payload || {};\nconst etatKey = msg.etatKey;\nconst ambData = msg.ambData || {};\nconst prevEtat = flow.get(etatKey) || {};\n\nconst idMission = res.id_mission\n    ?? (res.mission && res.mission.id_mission)\n    ?? (res.data && res.data.id_mission)\n    ?? prevEtat.id_mission\n    ?? null;\n\nif (ambData.statut === \"FIN\") {\n    flow.set(etatKey, null);\n} else {\n    flow.set(etatKey, {\n        id_mission: idMission,\n        statut: ambData.statut,\n        urgence: ambData.urgence,\n        ts: Date.now()\n    });\n}\n\nmsg.payload = {\n    mission_ok: true,\n    statusCode: msg.statusCode || 200,\n    id_ambulance: ambData.id_ambulance,\n    statut: ambData.statut,\n    id_mission: idMission\n};\nnode.status({ fill: \"green\", shape: \"dot\", text: \"mission \" + idMission });\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1690,
+        "y": 200,
+        "wires": [
+            [
+                "1a1d7e5a5446a8e2"
+            ]
+        ]
+    },
+    {
+        "id": "1a1d7e5a5446a8e2",
+        "type": "debug",
+        "z": "f1c56a6106d5a352",
+        "name": "Debug Mission",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1910,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "d8ecdc70e97705f3",
+        "type": "function",
+        "z": "f1c56a6106d5a352",
+        "name": "Détection Zones + Sens + Suivi (sortie de zone -> historique)",
+        "func": "const cfgNum = (nom, def) => { const raw = env.get(nom); if (raw === undefined || raw === null || raw === \"\") return def; const v = Number(raw); return Number.isFinite(v) ? v : def; };\nconst cfgBool = (nom, def) => { const raw = env.get(nom); if (raw === undefined || raw === null || raw === \"\") return def; return String(raw).toLowerCase() === \"true\"; };\nconst cfgStr = (nom, def) => { const raw = env.get(nom); return (raw === undefined || raw === null || String(raw).trim() === \"\") ? def : String(raw).trim(); };\n// DÉTECTION PAR AMBULANCE : zones 700m/300m + sens + suivi du feu ciblé\n// Met à jour la demande de priorité de l'ambulance et historise le passage UNE SEULE FOIS, à la sortie de zone.\n// Sortie 1 : déclenche l'arbitrage   |   Sortie 2 : historique de passage (API)\nconst DISTANCE_SUIVI_M = cfgNum(\"DISTANCE_SUIVI_M\", 900);\n\nconst data = msg.payload;\nconst idAmb = String(data.id_ambulance);\nconst feuxZones = global.get(\"feux_zones\") || {};\nconst demandes = flow.get(\"demandes_carrefours\") || {};\nconst cibleKey = \"cible_amb_\" + idAmb;\n\n// Demande actuelle de cette ambulance (feu suivi avant ce message)\nlet prevDemande = null;\nfor (const idCar of Object.keys(demandes)) {\n    if (demandes[idCar] && demandes[idCar][idAmb]) { prevDemande = demandes[idCar][idAmb]; break; }\n}\n\nif (Object.keys(feuxZones).length === 0) {\n    node.status({ fill: \"yellow\", shape: \"ring\", text: \"Topologie vide\" });\n    node.warn(\"[DETECTION] Aucune topologie de feux chargée (GET /api/feux-tricolores ?)\");\n}\n\nif (data.statut === \"FIN\") {\n    for (const idCar of Object.keys(demandes)) {\n        if (demandes[idCar]) delete demandes[idCar][idAmb];\n    }\n    flow.set(cibleKey, null);\n}\n\nfunction dansBox(lat, lon, box) {\n    if (!box) return false;\n    const latMin = Number(box.latmin ?? box.latMin ?? box.min_lat);\n    const latMax = Number(box.latmax ?? box.latMax ?? box.max_lat);\n    const lonMin = Number(box.longmin ?? box.lonMin ?? box.min_lon);\n    const lonMax = Number(box.longmax ?? box.lonMax ?? box.max_lon);\n    if (![latMin, latMax, lonMin, lonMax].every(Number.isFinite)) return false;\n    return lat >= latMin && lat <= latMax && lon >= lonMin && lon <= lonMax;\n}\n\nfunction sensCompatible(amb, feu) {\n    const s = feu.sens;\n    const eps = 0.00001;\n    if (Math.abs(amb.delta_lat) > eps || Math.abs(amb.delta_lon) > eps) {\n        if (s === \"NORD\") return amb.delta_lat > 0;\n        if (s === \"SUD\") return amb.delta_lat < 0;\n        if (s === \"EST\") return amb.delta_lon > 0;\n        if (s === \"OUEST\") return amb.delta_lon < 0;\n    }\n    return pasEncoreDepasse(amb, feu);\n}\n\n// Position seule : l'ambulance n'a-t-elle pas encore dépassé le feu ?\nfunction pasEncoreDepasse(amb, feu) {\n    const s = feu.sens;\n    if (s === \"NORD\") return amb.lat <= feu.lat;\n    if (s === \"SUD\") return amb.lat >= feu.lat;\n    if (s === \"EST\") return amb.lon <= feu.lon;\n    if (s === \"OUEST\") return amb.lon >= feu.lon;\n    return true;\n}\n\nfunction haversineMeters(lat1, lon1, lat2, lon2) {\n    const R = 6371000;\n    const toRad = (deg) => deg * Math.PI / 180;\n    const dLat = toRad(lat2 - lat1);\n    const dLon = toRad(lon2 - lon1);\n    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +\n              Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *\n              Math.sin(dLon / 2) * Math.sin(dLon / 2);\n    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));\n}\n\n// 1) Feu concerné : zone 300m prioritaire, puis le plus proche\nlet feuDetecte = null;\nlet zoneDetectee = null;\nlet distanceMin = Infinity;\nlet rangMin = Infinity;\n\nif (data.statut !== \"FIN\") {\n    for (const idFeu of Object.keys(feuxZones)) {\n        const feu = feuxZones[idFeu];\n        if (!sensCompatible(data, feu)) continue;\n\n        const in300 = dansBox(data.lat, data.lon, feu.zone_300m);\n        const in700 = dansBox(data.lat, data.lon, feu.zone_700m);\n        if (!in300 && !in700) continue;\n\n        const dist = Math.round(haversineMeters(data.lat, data.lon, feu.lat, feu.lon));\n        const rang = in300 ? 0 : 1;\n        if (rang < rangMin || (rang === rangMin && dist < distanceMin)) {\n            feuDetecte = feu;\n            zoneDetectee = in300 ? \"300m\" : \"700m\";\n            distanceMin = dist;\n            rangMin = rang;\n        }\n    }\n}\n\n// 2) Suivi : entre les bandes (et jusqu'au feu) on garde le feu ciblé\nif (data.statut !== \"FIN\") {\n    if (feuDetecte) {\n        flow.set(cibleKey, { id_feu: feuDetecte.id_feu, zone: zoneDetectee });\n    } else {\n        const cible = flow.get(cibleKey);\n        const feuCible = cible ? feuxZones[cible.id_feu] : null;\n        if (feuCible) {\n            const distCible = Math.round(haversineMeters(data.lat, data.lon, feuCible.lat, feuCible.lon));\n            if (distCible <= DISTANCE_SUIVI_M && sensCompatible(data, feuCible) && pasEncoreDepasse(data, feuCible)) {\n                feuDetecte = feuCible;\n                zoneDetectee = cible.zone;\n                distanceMin = distCible;\n            } else {\n                flow.set(cibleKey, null); // feu dépassé, trop loin ou mauvais sens\n            }\n        }\n    }\n}\n\n// 3) Mise à jour des demandes (une seule par ambulance)\nfor (const idCar of Object.keys(demandes)) {\n    if (!feuDetecte || idCar !== feuDetecte.id_carrefour) {\n        if (demandes[idCar]) delete demandes[idCar][idAmb];\n    }\n}\nif (feuDetecte) {\n    const idCar = feuDetecte.id_carrefour;\n    if (!demandes[idCar]) demandes[idCar] = {};\n    const prev = demandes[idCar][idAmb];\n    demandes[idCar][idAmb] = {\n        id_ambulance: idAmb,\n        id_feu: feuDetecte.id_feu,\n        id_carrefour: idCar,\n        zone: zoneDetectee,\n        urgence: data.urgence,\n        distance_m: distanceMin,\n        vitesse_kmh: data.vitesse_kmh,\n        ts: prev ? prev.ts : data.ts,\n        last_seen: Date.now()\n    };\n}\n\n// 4) Sortie de zone : le passage est historisé une seule fois, quand l'ambulance quitte le feu suivi\n//    (feu dépassé, trop loin, mauvais sens, statut FIN). Couleur = dernière LED connue de l'arbitrage.\nconst sortieOut = [];\nconst sorti = prevDemande && (!feuDetecte || String(feuDetecte.id_feu) !== String(prevDemande.id_feu));\nif (sorti) {\n    const etatMission = flow.get(\"etat_amb_\" + idAmb) || {};\n    if (etatMission.id_mission) {\n        sortieOut.push({\n            payload: {\n                id_mission: etatMission.id_mission,\n                id_feu: Number(prevDemande.id_feu) || prevDemande.id_feu,\n                led_active: prevDemande.led || \"VERT\"\n            }\n        });\n    } else {\n        node.warn(\"[HISTORIQUE] Sortie de zone sans id_mission (AMB \" + idAmb + \", feu \" + prevDemande.id_feu + \") : passage non enregistré\");\n    }\n}\n\nflow.set(\"demandes_carrefours\", demandes);\n\nnode.status(feuDetecte\n    ? { fill: \"green\", shape: \"dot\", text: \"AMB \" + idAmb + \" -> feu \" + feuDetecte.id_feu + \" (\" + zoneDetectee + \", \" + distanceMin + \"m)\" }\n    : { fill: \"grey\", shape: \"ring\", text: \"AMB \" + idAmb + \" hors zone\" });\n\nmsg.payload = { declencheur: \"telemetrie\", id_ambulance: idAmb, id_feu: feuDetecte ? feuDetecte.id_feu : null, zone: zoneDetectee };\nreturn [msg, sortieOut.length ? sortieOut : null];",
+        "outputs": 2,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1200,
+        "y": 340,
+        "wires": [
+            [
+                "47b026cd8028330f"
+            ],
+            [
+                "86d4084a1cb3920b"
+            ]
+        ]
+    },
+    {
+        "id": "47b026cd8028330f",
+        "type": "function",
+        "z": "f1c56a6106d5a352",
+        "name": "Arbitrage Carrefours (1 ordre par changement d'état)",
+        "func": "const cfgNum = (nom, def) => { const raw = env.get(nom); if (raw === undefined || raw === null || raw === \"\") return def; const v = Number(raw); return Number.isFinite(v) ? v : def; };\nconst cfgBool = (nom, def) => { const raw = env.get(nom); if (raw === undefined || raw === null || raw === \"\") return def; return String(raw).toLowerCase() === \"true\"; };\nconst cfgStr = (nom, def) => { const raw = env.get(nom); return (raw === undefined || raw === null || String(raw).trim() === \"\") ? def : String(raw).trim(); };\n// ARBITRAGE DES CARREFOURS + ENVOI DES ORDRES AUX FEUX\n// Déclencheurs : télémétrie (après détection) | watchdog 1 s | demande NORMAL manuelle\n// Règle : un ordre n'est envoyé qu'UNE SEULE FOIS, au moment où l'état voulu d'un feu change\n// (PRIORITE_VERT / BLOQUER_ROUGE / NORMAL). Aucune répétition, aucun renvoi.\nconst EXPIRATION_MS = cfgNum(\"EXPIRATION_MS\", 15000);        // ambulance muette -> demande supprimée\nconst CMD_NORMAL = cfgStr(\"COMMANDE_NORMAL\", \"RETOUR_NORMAL\");\nconst MODE_NORMAL = cfgStr(\"MODE_NORMAL\", \"NORMAL\");\nconst MODE_URGENCE = cfgStr(\"MODE_URGENCE\", \"URGENCE\");\n\nconst now = Date.now();\nconst feuxZones = global.get(\"feux_zones\") || {};\nconst carrefoursFeux = global.get(\"carrefours_feux\") || {};\nconst demandes = flow.get(\"demandes_carrefours\") || {};\nconst gagnants = flow.get(\"gagnants_carrefours\") || {};\nconst etatCmd = flow.get(\"etat_commande_feux\") || {};   // dernier ordre envoyé à chaque feu\n\nconst num = (v) => (Number.isFinite(Number(v)) ? Number(v) : v);\nconst commandesOut = [];\n\n// 0) Une ambulance qui ne donne plus de nouvelles ne doit pas bloquer un carrefour\nfor (const idCar of Object.keys(demandes)) {\n    const dem = demandes[idCar] || {};\n    for (const a of Object.keys(dem)) {\n        if (now - (dem[a].last_seen || 0) > EXPIRATION_MS) {\n            node.warn(\"[ARBITRAGE] Demande expirée : AMB \" + a + \" carrefour \" + idCar + \" (plus de télémétrie)\");\n            delete dem[a];\n            flow.set(\"cible_amb_\" + a, null);\n        }\n    }\n}\n\nfunction prio(c) { return (c.urgence === \"CRITIQUE\") ? 2 : 1; }\nfunction trier(a, b) {\n    if (prio(a) !== prio(b)) return prio(b) - prio(a);\n    if (a.distance_m !== b.distance_m) return a.distance_m - b.distance_m;\n    if (a.vitesse_kmh !== b.vitesse_kmh) return b.vitesse_kmh - a.vitesse_kmh;\n    return a.ts - b.ts;\n}\n\n// 1) Pour chaque carrefour : gagnant, puis état voulu de chaque feu\nlet nbPriorite = 0;\nfor (const idCar of Object.keys(carrefoursFeux)) {\n    const feux = carrefoursFeux[idCar] || [];\n    const candidats = Object.values(demandes[idCar] || {});\n    let gagnant = null;\n\n    if (candidats.length > 0) {\n        candidats.sort(trier);\n        // Stabilité : le gagnant actuel garde la main tant qu'aucune ambulance de priorité supérieure n'arrive\n        gagnant = candidats[0];\n        const encore = candidats.find(c => String(c.id_ambulance) === String(gagnants[idCar]));\n        if (encore && prio(encore) === prio(gagnant)) gagnant = encore;\n        gagnants[idCar] = String(gagnant.id_ambulance);\n        nbPriorite++;\n        // Dernière LED connue de chaque ambulance (utilisée pour l'historique à la sortie de zone)\n        for (const c of candidats) {\n            demandes[idCar][c.id_ambulance].led = (String(c.id_ambulance) === String(gagnant.id_ambulance)) ? \"VERT\" : \"ROUGE\";\n        }\n    } else {\n        gagnants[idCar] = null;\n    }\n\n    for (const fId of feux) {\n        const cle = String(fId);\n        const souhaite = !gagnant ? \"NORMAL\" : (cle === String(gagnant.id_feu) ? \"PRIORITE_VERT\" : \"BLOQUER_ROUGE\");\n        const actuel = etatCmd[cle] || \"NORMAL\";          // un feu jamais piloté est supposé en NORMAL\n        if (souhaite === actuel) continue;                // rien à changer : aucun paquet\n        etatCmd[cle] = souhaite;\n\n        const estNormal = (souhaite === \"NORMAL\");\n        commandesOut.push({\n            topic: \"routevie/feux/\" + fId + \"/commande\",\n            payload: {\n                id_feu: num(fId),\n                carrefour: num(idCar),\n                commande: estNormal ? CMD_NORMAL : souhaite,\n                mode: estNormal ? MODE_NORMAL : MODE_URGENCE\n            },\n            detail: {   // visible dans le debug, non envoyé à l'ESP32\n                etat_feu: estNormal ? \"AUTO\" : (souhaite === \"PRIORITE_VERT\" ? \"VERT\" : \"ROUGE\"),\n                zone: gagnant ? gagnant.zone : null,\n                id_ambulance: gagnant ? gagnant.id_ambulance : null,\n                urgence: gagnant ? gagnant.urgence : null\n            }\n        });\n    }\n}\n\nflow.set(\"demandes_carrefours\", demandes);\nflow.set(\"gagnants_carrefours\", gagnants);\nflow.set(\"etat_commande_feux\", etatCmd);\n\nnode.status({\n    fill: nbPriorite > 0 ? \"green\" : \"grey\",\n    shape: nbPriorite > 0 ? \"dot\" : \"ring\",\n    text: nbPriorite + \" carrefour(s) en priorité\" + (commandesOut.length ? \" | \" + commandesOut.length + \" ordre(s) envoyé(s)\" : \"\")\n});\n\n// Sécurité : on libère d'abord les feux (rouge), puis on donne le vert, pour ne jamais avoir deux verts concurrents\nconst rang = (c) => c.payload.commande === \"BLOQUER_ROUGE\" ? 0 : (c.payload.commande === \"PRIORITE_VERT\" ? 2 : 1);\ncommandesOut.sort((a, b) => rang(a) - rang(b));\n\nreturn commandesOut.length ? [commandesOut] : null;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1640,
+        "y": 340,
+        "wires": [
+            [
+                "bf54edb9d785efdc",
+                "40d3882bc84e3ac8"
+            ]
+        ]
+    },
+    {
+        "id": "40d3882bc84e3ac8",
+        "type": "debug",
+        "z": "f1c56a6106d5a352",
+        "name": "Debug Ordre (avant chiffrement)",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 2030,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "bf54edb9d785efdc",
+        "type": "function",
+        "z": "f1c56a6106d5a352",
+        "name": "Sécuriser Ordre Feu (Seq + HMAC + AES-128)",
+        "func": "// Sécurité sortante : Node-RED -> Feux ESP32 (Seq + HMAC-SHA256 + AES-128-CBC)\nconst AES_KEY_STR = env.get(\"AES_KEY\") || \"\";\nconst HMAC_SECRET = env.get(\"HMAC_SECRET\") || \"\";\nconst ACTIVER_AES_128 = true;\n\nif (Buffer.byteLength(AES_KEY_STR, \"utf8\") !== 16 || !HMAC_SECRET) {\n    node.error(\"[SECURITE FEU] AES_KEY (16 octets) ou HMAC_SECRET manquant dans les variables d'environnement de l'onglet\");\n    return null;\n}\nconst AES_KEY = Buffer.from(AES_KEY_STR, \"utf8\");\n\n// Séquence strictement croissante, y compris après un redémarrage de Node-RED\n// (basée sur l'heure en secondes) pour ne pas être rejetée par l'anti-rejeu de l'ESP32.\nconst cleSeq = \"seq_feu_\" + msg.topic;\nconst seq = Math.max((flow.get(cleSeq) || 0) + 1, Math.floor(Date.now() / 1000));\nflow.set(cleSeq, seq);\n\nconst contenu = Object.assign({}, msg.payload);\nif (contenu.seq === undefined) contenu.seq = seq; // même forme que le test validé\nconst payloadStr = JSON.stringify(contenu);\nconst hmac = crypto.createHmac(\"sha256\", HMAC_SECRET)\n    .update(payloadStr + \":\" + seq)\n    .digest(\"hex\");\n\nconst enveloppeClaire = JSON.stringify({\n    seq,\n    hmac,\n    payload: payloadStr\n});\n\nif (!ACTIVER_AES_128) {\n    msg.payload = enveloppeClaire;\n    return msg;\n}\n\nconst iv = crypto.randomBytes(16);\nconst cipher = crypto.createCipheriv(\"aes-128-cbc\", AES_KEY, iv);\nlet encrypted = cipher.update(enveloppeClaire, \"utf8\", \"hex\");\nencrypted += cipher.final(\"hex\");\n\nmsg.payload = {\n    iv: iv.toString(\"hex\"),\n    data: encrypted\n};\nnode.status({ fill: \"green\", shape: \"dot\", text: msg.topic + \" seq=\" + seq });\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "crypto",
+                "module": "crypto"
+            }
+        ],
+        "x": 2030,
+        "y": 340,
+        "wires": [
+            [
+                "ac6903f783aab7b7",
+                "eb4ebbfff96f7d7b"
+            ]
+        ]
+    },
+    {
+        "id": "ac6903f783aab7b7",
+        "type": "mqtt out",
+        "z": "f1c56a6106d5a352",
+        "name": "MQTT Commande Feux",
+        "topic": "",
+        "qos": "1",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "f915d217dbbf45c8",
+        "x": 2420,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "eb4ebbfff96f7d7b",
+        "type": "debug",
+        "z": "f1c56a6106d5a352",
+        "name": "Debug Ordre Chiffré",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 2420,
+        "y": 310,
+        "wires": []
+    },
+    {
+        "id": "86d4084a1cb3920b",
+        "type": "function",
+        "z": "f1c56a6106d5a352",
+        "name": "Préparer POST /api/mission/historique",
+        "func": "const baseUrl = (env.get(\"BACKEND_URL\") || \"http://localhost:3000\").replace(/\\/$/, \"\");\nconst apiKey = (env.get(\"NODE_RED_API_KEY\") || \"\").trim();\n\nmsg.method = \"POST\";\nmsg.url = baseUrl + \"/api/mission/historique\";\nmsg.headers = {\n    \"Content-Type\": \"application/json\",\n    \"Accept\": \"application/json\",\n    \"x-routevie-iot-key\": apiKey\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1640,
+        "y": 460,
+        "wires": [
+            [
+                "0a6eefd626dc9593"
+            ]
+        ]
+    },
+    {
+        "id": "0a6eefd626dc9593",
+        "type": "http request",
+        "z": "f1c56a6106d5a352",
+        "name": "POST /api/mission/historique",
+        "method": "use",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 1950,
+        "y": 460,
+        "wires": [
+            [
+                "acee8aa03c555166"
+            ]
+        ]
+    },
+    {
+        "id": "acee8aa03c555166",
+        "type": "function",
+        "z": "f1c56a6106d5a352",
+        "name": "Vérifier Réponse Historique",
+        "func": "if (msg.statusCode && msg.statusCode >= 400) {\n    node.error(\"[POST /api/mission/historique] HTTP \" + msg.statusCode + \": \" + JSON.stringify(msg.payload), msg);\n    node.status({ fill: \"red\", shape: \"dot\", text: \"HTTP \" + msg.statusCode });\n    return null;\n}\nmsg.payload = {\n    historique_ok: true,\n    statusCode: msg.statusCode || 200,\n    reponse: msg.payload\n};\nnode.status({ fill: \"green\", shape: \"dot\", text: \"historique OK\" });\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 2230,
+        "y": 460,
+        "wires": [
+            [
+                "e8cca8735584aa64"
+            ]
+        ]
+    },
+    {
+        "id": "e8cca8735584aa64",
+        "type": "debug",
+        "z": "f1c56a6106d5a352",
+        "name": "Debug Historique",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 2480,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "a7b8f19551296a34",
+        "type": "comment",
+        "z": "f1c56a6106d5a352",
+        "name": "ÉTAT DES FEUX",
+        "info": "Retour d'état chiffré des ESP32 des feux (supervision).",
+        "x": 200,
+        "y": 560,
+        "wires": []
+    },
+    {
+        "id": "fb9fe61121173ccd",
+        "type": "mqtt in",
+        "z": "f1c56a6106d5a352",
+        "name": "MQTT Retour État Feux",
+        "topic": "routevie/feux/+/etat",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "f915d217dbbf45c8",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 130,
+        "y": 600,
+        "wires": [
+            [
+                "bce725f6a2d87f4c"
+            ]
+        ]
+    },
+    {
+        "id": "bce725f6a2d87f4c",
+        "type": "function",
+        "z": "f1c56a6106d5a352",
+        "name": "Déchiffrer État Feu (AES-128)",
+        "func": "// État des feux : ESP32 -> Node-RED (AES-128-CBC)\nconst AES_KEY_STR = env.get(\"AES_KEY\") || \"\";\nif (Buffer.byteLength(AES_KEY_STR, \"utf8\") !== 16) {\n    node.error(\"[ETAT FEU] AES_KEY (16 octets) manquant dans les variables d'environnement de l'onglet\");\n    return null;\n}\nconst AES_KEY = Buffer.from(AES_KEY_STR, \"utf8\");\n\ntry {\n    const envObj = (typeof msg.payload === \"string\") ? JSON.parse(msg.payload) : msg.payload;\n    if (envObj && envObj.iv && envObj.data) {\n        const decipher = crypto.createDecipheriv(\"aes-128-cbc\", AES_KEY, Buffer.from(envObj.iv, \"hex\"));\n        let decrypted = decipher.update(envObj.data, \"hex\", \"utf8\");\n        decrypted += decipher.final(\"utf8\");\n        msg.payload = JSON.parse(decrypted);\n    } else {\n        msg.payload = envObj;\n    }\n    return msg;\n} catch (err) {\n    node.warn(\"[ETAT FEU] Échec déchiffrement: \" + err.message);\n    return null;\n}",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "crypto",
+                "module": "crypto"
+            }
+        ],
+        "x": 410,
+        "y": 600,
+        "wires": [
+            [
+                "4bff0c1045647776"
+            ]
+        ]
+    },
+    {
+        "id": "4bff0c1045647776",
+        "type": "function",
+        "z": "f1c56a6106d5a352",
+        "name": "Mémoriser État Feu",
+        "func": "// ÉTAT DES FEUX (ESP32 -> Node-RED) : mémorisation pour supervision\nconst parts = String(msg.topic || \"\").split(\"/\");\nconst p = (msg.payload && typeof msg.payload === \"object\") ? msg.payload : {};\nconst idFeu = String(p.id_feu ?? p.id ?? parts[2] ?? \"\");\nif (!idFeu) return null;\n\nconst etats = flow.get(\"etat_feux\") || {};\netats[idFeu] = { ts: Date.now(), etat: p };\nflow.set(\"etat_feux\", etats);\n\nnode.status({ fill: \"green\", shape: \"dot\", text: \"feu \" + idFeu + \" : état reçu\" });\nmsg.payload = { id_feu: idFeu, etat: p };\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 690,
+        "y": 600,
+        "wires": [
+            [
+                "4f63b2c45b563f67"
+            ]
+        ]
+    },
+    {
+        "id": "4f63b2c45b563f67",
+        "type": "debug",
+        "z": "f1c56a6106d5a352",
+        "name": "Debug État Feu",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 930,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "3d2990814f96551a",
+        "type": "catch",
+        "z": "f1c56a6106d5a352",
+        "name": "Erreurs du flow",
+        "scope": null,
+        "uncaught": false,
+        "x": 150,
+        "y": 800,
+        "wires": [
+            [
+                "2e38e9743839f08d"
+            ]
+        ]
+    },
+    {
+        "id": "2e38e9743839f08d",
+        "type": "debug",
+        "z": "f1c56a6106d5a352",
+        "name": "Debug Erreurs",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "error",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 400,
+        "y": 800,
+        "wires": []
+    },
+    {
+        "id": "5db6d9e212405870",
+        "type": "debug",
+        "z": "f1c56a6106d5a352",
+        "name": "Debug État Feu",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 820,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "f915d217dbbf45c8",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "100.70.204.63",
+        "port": "8883",
+        "tls": "9f94aadb34a5996a",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": true,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "9f94aadb34a5996a",
+        "type": "tls-config",
+        "name": "",
+        "certType": "files",
+        "cert": "",
+        "key": "",
+        "p12": "",
+        "p12name": "",
+        "ca": "",
+        "certname": "",
+        "keyname": "",
+        "caname": "",
+        "servername": "",
+        "verifyservercert": false,
+        "alpnprotocol": "",
+        "certEnv": "",
+        "keyEnv": "",
+        "caEnv": ""
+    }
+]
